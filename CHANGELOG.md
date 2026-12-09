@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Compared a Track B BSCH reference and parsed accepted SYNC and D-MLE-SYNC.
+- Added continuous normal SCH/F CRC evidence and a framed clear BL-UDATA path.
+- Added hosted ARM64 parity jobs and a pinned runner for ETSI speech software checks.
+
 ## 0.2.0
 
 - Added absolute Type 5 coordinates and per-block CRC evidence for continuous

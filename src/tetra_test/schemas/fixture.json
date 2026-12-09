@@ -14,7 +14,8 @@
       "enum": [
         "dl-continuous-type5",
         "mac-type1",
-        "mac-type2-crc"
+        "mac-type2-crc",
+        "llc-pdu"
       ]
     },
     "scope": {
@@ -119,6 +120,44 @@
           "observed_by"
         ],
         "additionalProperties": false
+      }
+    },
+    "expected_sch_f": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 514,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "burst_start_bit",
+          "crc",
+          "observed_by"
+        ],
+        "properties": {
+          "burst_start_bit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 262144
+          },
+          "crc": {
+            "enum": [
+              "pass",
+              "fail"
+            ]
+          },
+          "observed_by": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "osmo-tetra",
+                "tetra-kit"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        }
       }
     }
   },

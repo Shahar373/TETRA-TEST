@@ -2,6 +2,7 @@
 
 from .core import InputError, bit_value, require_bits
 from .protocol import parse_mac, verify_mac_crc
+from .track_b import interpret_clear_llc
 
 
 def presentation(bits):
@@ -25,7 +26,7 @@ def inspect(fixture, significance="msb"):
     bits = fixture["bits"]
     if fmt == "dl-continuous-type5":
         raise InputError(
-            "replay the Type 5 fixture first; inspect accepts Type 1/2 MAC fixtures"
+            "replay the Type 5 fixture first; inspect accepts MAC and clear LLC PDU fixtures"
         )
     if fixture["scope"] == "opaque":
         return {"format": fmt, "status": "opaque", "bit_length": len(bits)}
@@ -45,7 +46,11 @@ def inspect(fixture, significance="msb"):
                 **presentation(bits),
             }
         pdu_bits = bits[:124]
-    parsed = parse_mac(pdu_bits, crc)
+    parsed = (
+        interpret_clear_llc(pdu_bits, fixture["scope"])
+        if fmt == "llc-pdu"
+        else parse_mac(pdu_bits, crc)
+    )
     compared = (
         pdu_bits
         if fmt == "mac-type2-crc" and expected is not None and len(expected) == 124
@@ -58,12 +63,18 @@ def inspect(fixture, significance="msb"):
             "name": name,
             **field,
             "binary": bits[offset : offset + length],
-            "display_value": bit_value(bits, offset, length, significance),
+            "display_value": bit_value(bits, offset, length, significance)
+            if isinstance(field["value"], int)
+            else field["value"],
         }
         if expected is not None:
             part = expected[offset : offset + length]
             annotation["expected"] = (
-                bit_value(expected, offset, length, significance)
+                (
+                    bit_value(expected, offset, length, significance)
+                    if isinstance(field["value"], int)
+                    else part
+                )
                 if len(part) == length
                 else None
             )

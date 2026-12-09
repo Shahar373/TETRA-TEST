@@ -1,4 +1,8 @@
-# Next development steps
+# Phase 3 plan and follow-on work
+
+The first three integration gates below now have software fixture coverage.
+See [Phase 3 reference results](PHASE3_REFERENCE.md) for verification and
+the remaining equipment checkpoint.
 
 The current integration can identify continuous downlink SYNC bursts
 in an offline Type 5 hard-bit fixture, compare upstream CRC evidence at
@@ -6,7 +10,7 @@ exact coordinates, and check which SYSINFO payloads appear against
 an independently constructed expectation. That boundary gives the
 standards track a reproducible input for BSCH reference decoding.
 The reviewed Track B revision passed all 36 vectors in its standalone
-runner locally. Integration into the main decoder workflow is pending.
+runner locally. The main decoder workflow now includes the BSCH reference.
 
 | Order | Work | Acceptance evidence |
 | --- | --- | --- |

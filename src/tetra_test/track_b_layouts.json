@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "revision": "840cd5169fd837a2eca0d92ee744d1e8b00ac269",
+  "layouts": {
+    "SYNC": {
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "21.4.4.2",
+      "table": "21.76",
+      "exact_bits": 60,
+      "fields": [
+        {
+          "id": "system_code",
+          "offset": 0,
+          "width": 4,
+          "type": "enum",
+          "enum": {
+            "0": "historical ETSI edition 1",
+            "1": "historical ETSI edition 1 with security",
+            "2": "historical V2",
+            "3": "V3"
+          },
+          "range": [
+            0,
+            3
+          ]
+        },
+        {
+          "id": "colour_code",
+          "offset": 4,
+          "width": 6,
+          "type": "uint"
+        },
+        {
+          "id": "timeslot_index",
+          "offset": 10,
+          "width": 2,
+          "type": "uint"
+        },
+        {
+          "id": "frame_number",
+          "offset": 12,
+          "width": 5,
+          "type": "uint",
+          "range": [
+            1,
+            18
+          ]
+        },
+        {
+          "id": "multiframe_number",
+          "offset": 17,
+          "width": 6,
+          "type": "uint",
+          "range": [
+            1,
+            60
+          ]
+        },
+        {
+          "id": "sharing_mode",
+          "offset": 23,
+          "width": 2,
+          "type": "enum",
+          "enum": {
+            "0": "continuous",
+            "1": "carrier",
+            "2": "MCCH",
+            "3": "traffic carrier"
+          }
+        },
+        {
+          "id": "ts_reserved_frames",
+          "offset": 25,
+          "width": 3,
+          "type": "uint"
+        },
+        {
+          "id": "u_plane_dtx",
+          "offset": 28,
+          "width": 1,
+          "type": "bool"
+        },
+        {
+          "id": "frame_18_extension",
+          "offset": 29,
+          "width": 1,
+          "type": "bool"
+        },
+        {
+          "id": "reserved",
+          "offset": 30,
+          "width": 1,
+          "type": "uint",
+          "const": 0
+        },
+        {
+          "id": "mle_sdu",
+          "offset": 31,
+          "width": 29,
+          "type": "bits"
+        }
+      ]
+    },
+    "D-MLE-SYNC": {
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "18.4.2.1",
+      "table": "18.17",
+      "exact_bits": 29,
+      "fields": [
+        {
+          "id": "mcc",
+          "offset": 0,
+          "width": 10,
+          "type": "uint"
+        },
+        {
+          "id": "mnc",
+          "offset": 10,
+          "width": 14,
+          "type": "uint"
+        },
+        {
+          "id": "neighbour_cell_broadcast",
+          "offset": 24,
+          "width": 2,
+          "type": "enum",
+          "enum": {
+            "0": "neither",
+            "1": "enquiry",
+            "2": "broadcast",
+            "3": "broadcast and enquiry"
+          }
+        },
+        {
+          "id": "cell_load_ca",
+          "offset": 26,
+          "width": 2,
+          "type": "enum",
+          "enum": {
+            "0": "unknown",
+            "1": "low",
+            "2": "medium",
+            "3": "high"
+          }
+        },
+        {
+          "id": "late_entry_supported",
+          "offset": 28,
+          "width": 1,
+          "type": "bool"
+        }
+      ]
+    },
+    "BL-UDATA": {
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "21.2.2.4",
+      "table": "21.1, 21.10",
+      "exact_bits": null,
+      "fields": [
+        {
+          "id": "llc_type",
+          "offset": 0,
+          "width": 4,
+          "type": "uint",
+          "const": 2
+        },
+        {
+          "id": "tl_sdu",
+          "offset": 4,
+          "width": "remaining",
+          "type": "bits"
+        }
+      ]
+    }
+  }
+}

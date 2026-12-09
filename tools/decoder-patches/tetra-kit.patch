@@ -18,16 +18,21 @@
      m_frame.push_back(sym);                                                     // insert symbol at buffer end
  
      if (m_frame.size() < FRAME_LEN)                                             // not enough data to process
-@@ -187,7 +188,12 @@
+@@ -187,7 +188,17 @@
      if (scoreMin <= 5)
      {
          // valid burst found, send it to MAC
 +        if (burstType == SB)
 +            printf("TETRA_TEST_SYNC %llu\n",
 +                   static_cast<unsigned long long>(m_receivedBitCount - FRAME_LEN));
++        else if (burstType == NDB)
++            printf("TETRA_TEST_NORMAL %llu\n",
++                   static_cast<unsigned long long>(m_receivedBitCount - FRAME_LEN));
          m_mac->serviceLowerMac(m_frame, burstType);
 +        if (burstType == SB)
 +            puts("TETRA_TEST_SYNC_END");
++        else if (burstType == NDB)
++            puts("TETRA_TEST_NORMAL_END");
      }
  }
  
@@ -55,3 +60,14 @@
          {
              bkn2 = vectorExtract(bkn2, 0, 124);
              serviceUpperMac(bkn2, SCH_HD);
+@@ -255,7 +259,9 @@
+             bkn1 = deinterleave(bkn1, 432, 103);                                // deinterleave
+             bkn1 = depuncture23(bkn1, 432);                                     // depuncture with 2/3 rate 288 bits -> 4 * 288 bits before Viterbi decoding
+             bkn1 = viterbiDecode1614(bkn1);                                     // Viterbi decode
+-            if (checkCrc16Ccitt(bkn1, 284))                                     // check CRC
++            const bool schCrc = checkCrc16Ccitt(bkn1, 284);
++            printf("TETRA_TEST_CRC 0 268 %s\n", schCrc ? "pass" : "fail");
++            if (schCrc)
+             {
+                 bkn1 = vectorExtract(bkn1, 0, 268);
+                 serviceUpperMac(bkn1, SCH_F);

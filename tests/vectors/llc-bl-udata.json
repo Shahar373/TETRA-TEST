@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "fixture_id": "llc-bl-udata",
+  "format": "llc-pdu",
+  "scope": "synthetic",
+  "description": "Framed clear BL-UDATA with a five-bit synthetic TL-SDU",
+  "bit_length": 9,
+  "bits": "001010100",
+  "bits_sha256": "d5a28ab7133ff2d586db58515393b773eb005f3140cbd545767b154393a73bde",
+  "expected_bits": "001010100"
+}

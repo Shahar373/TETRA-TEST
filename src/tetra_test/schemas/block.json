@@ -47,6 +47,7 @@
     },
     "block_ordinal": {
       "enum": [
+        0,
         1,
         2
       ]
@@ -58,18 +59,21 @@
     },
     "input_bit_length": {
       "enum": [
+        432,
         120,
         216
       ]
     },
     "type1_bit_length": {
       "enum": [
+        268,
         60,
         124
       ]
     },
     "channel": {
       "enum": [
+        "SCH/F",
         "BSCH",
         "SCH/HD"
       ]
@@ -86,6 +90,94 @@
     },
     "evidence": {
       "const": "upstream-reported"
+    },
+    "bsch_type1_bits": {
+      "type": "string",
+      "pattern": "^[01]{60}$",
+      "minLength": 60,
+      "maxLength": 60
+    },
+    "bsch_payload_stdout_line": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "input_spans": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "start_bit",
+          "bit_length"
+        ],
+        "properties": {
+          "start_bit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 262144
+          },
+          "bit_length": {
+            "const": 216
+          }
+        }
+      }
     }
-  }
+  },
+  "dependentRequired": {
+    "bsch_type1_bits": [
+      "bsch_payload_stdout_line"
+    ],
+    "bsch_payload_stdout_line": [
+      "bsch_type1_bits"
+    ]
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "bsch_type1_bits"
+        ]
+      },
+      "then": {
+        "properties": {
+          "channel": {
+            "const": "BSCH"
+          },
+          "block_ordinal": {
+            "const": 1
+          },
+          "crc_status": {
+            "const": "pass"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "block_ordinal": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "input_spans"
+        ],
+        "properties": {
+          "channel": {
+            "const": "SCH/F"
+          },
+          "input_bit_length": {
+            "const": 432
+          },
+          "type1_bit_length": {
+            "const": 268
+          }
+        }
+      }
+    }
+  ]
 }

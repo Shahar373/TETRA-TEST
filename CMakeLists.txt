@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(tetra_test VERSION 0.2.0 LANGUAGES C)
+project(tetra_test VERSION 0.3.0 LANGUAGES C)
 include(CTest)
 option(TETRA_SANITIZE "Build the independent C core with ASan and UBSan" OFF)
 option(TETRA_GCC_ANALYZER "Enable GCC static analyzer" OFF)

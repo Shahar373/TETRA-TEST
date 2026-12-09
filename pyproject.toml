@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tetra-test"
-version = "0.2.0"
+version = "0.3.0"
 description = "Offline TETRA conformance research for synthetic and approved laboratory fixtures"
 requires-python = ">=3.10"
 dependencies = ["jsonschema>=4.18,<5"]
@@ -20,7 +20,7 @@ tetra-test = "tetra_test.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-tetra_test = ["schemas/*.json", "upstreams.json"]
+tetra_test = ["schemas/*.json", "upstreams.json", "track_b_layouts.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

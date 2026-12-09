@@ -133,16 +133,25 @@ def load_fixture(path):
         raise InputError("opaque inputs have no expected plaintext")
     expected_sysinfo = fixture.get("expected_sysinfo")
     expected_sync = fixture.get("expected_sync")
-    if expected_sync is not None:
+    expected_sch_f = fixture.get("expected_sch_f")
+    for label, inventory in (("SYNC", expected_sync), ("SCH/F", expected_sch_f)):
+        if inventory is None:
+            continue
         if fixture["format"] != "dl-continuous-type5" or fixture["scope"] == "opaque":
-            raise InputError("expected SYNC blocks require a clear Type 5 fixture")
-        offsets = [item["burst_start_bit"] for item in expected_sync]
+            raise InputError(f"expected {label} blocks require a clear Type 5 fixture")
+        offsets = [item["burst_start_bit"] for item in inventory]
         if offsets[-1] + 510 > len(bits) or any(
             later < earlier + 510 for earlier, later in zip(offsets, offsets[1:])
         ):
             raise InputError(
-                "expected SYNC burst coordinates must be ordered, nonoverlapping and complete"
+                f"expected {label} burst coordinates must be ordered, nonoverlapping and complete"
             )
+    if expected_sync is not None and expected_sch_f is not None:
+        combined = sorted(
+            item["burst_start_bit"] for item in (*expected_sync, *expected_sch_f)
+        )
+        if any(later < earlier + 510 for earlier, later in zip(combined, combined[1:])):
+            raise InputError("SYNC and SCH/F burst expectations overlap")
     if expected_sysinfo == [] and expected_sync is None:
         raise InputError(
             "an empty SYSINFO expectation requires expected SYNC block evidence"

@@ -11,6 +11,7 @@ from . import __version__
 from .adapters.offline import PINS, Execution, find_executable, run_decoder
 from .analysis import compare_payloads, finding, payload_coordinate
 from .block_evidence import block_golden_check, prepare_evidence
+from .bsch_evidence import prepare_bsch
 from .core import (
     InputError,
     canonical,
@@ -21,6 +22,7 @@ from .core import (
     validate,
 )
 from .protocol import SYSINFO_SPEC, parse_mac, verify_mac_crc
+from .track_b import TRACK_B_REVISION, interpret_clear_llc
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = {"decoder_timeout_seconds": 15}
@@ -68,10 +70,16 @@ def record(
     lines=(),
 ):
     stage = stage or fixture["format"]
-    parsed = parse_mac(bits, crc) if bits is not None else None
-    warnings = list(parsed["warnings"]) if parsed else []
+    parsed = None
+    if bits is not None:
+        parsed = (
+            interpret_clear_llc(bits, fixture["scope"])
+            if stage == "llc-pdu"
+            else parse_mac(bits, crc)
+        )
+    warnings = list(parsed.get("warnings", ())) if parsed else []
     # The independent interpreter can verify the residue only with the included Type 2 CRC.
-    if parsed and evidence != "independent-registered-residue":
+    if parsed and stage != "llc-pdu" and evidence != "independent-registered-residue":
         parsed["verified"] = False
     if execution.detail:
         warnings.append(execution.detail)
@@ -87,7 +95,7 @@ def record(
         if bits is not None
         else (fixture["bit_length"] if status == "opaque" else None),
         "bits": bits,
-        "layer": "MAC" if parsed else None,
+        "layer": ("LLC" if stage == "llc-pdu" else "MAC") if parsed else None,
         "message_type": parsed["message_type"] if parsed else None,
         "crc_status": crc,
         "crc_evidence": evidence,
@@ -139,7 +147,7 @@ def run_one(decoder, fixture, digest, run_id, revision, build_root, config):
                 execution,
                 0,
                 bits=bits,
-                stage="mac-type1",
+                stage="llc-pdu" if fmt == "llc-pdu" else "mac-type1",
                 crc=crc,
                 evidence=evidence,
             )
@@ -206,7 +214,12 @@ def golden_check(decoder, rows, fixture, block_check=None):
             )
     elif fixture.get("expected_sysinfo") is not None:
         payloads = [row for row in rows if row["parser_status"] == "parsed"]
-        if not payloads and block_check and block_check["verdict"] == "pass":
+        if (
+            not payloads
+            and fixture.get("expected_sync") is not None
+            and block_check
+            and block_check["verdict"] == "pass"
+        ):
             verdict, detail = (
                 "fail",
                 "Expected SYSINFO missing with verified SYNC block coverage",
@@ -265,6 +278,11 @@ def replay(path, output, mode, build_root, config, *, review=()):
         "jsonschema": importlib.metadata.version("jsonschema"),
         "platform": f"{platform.system()}/{platform.machine()}",
     }
+    if fixture["scope"] != "opaque" and fixture["format"] in {
+        "llc-pdu",
+        "dl-continuous-type5",
+    }:
+        versions["track-b-revision"] = TRACK_B_REVISION
     if fixture["scope"] != "opaque" and fixture["format"] == "dl-continuous-type5":
         for name in DECODERS[mode]:
             if name in PINS:
@@ -282,20 +300,23 @@ def replay(path, output, mode, build_root, config, *, review=()):
     run_id = sha256(canonical(identity))
     executions, groups, checks, block_checks = [], [], [], []
     expected_sync = fixture.get("expected_sync")
+    expected_sch_f = fixture.get("expected_sch_f")
     for decoder in DECODERS[mode]:
         execution, rows = run_one(
             decoder, fixture, digest, run_id, revision, build_root, config
         )
         groups.append(rows)
         block_check = None
-        if expected_sync is not None:
-            block_check = block_golden_check(execution, expected_sync)
+        if expected_sync is not None or expected_sch_f is not None:
+            block_check = block_golden_check(execution, expected_sync, expected_sch_f)
             block_checks.append(block_check)
         checks.append(golden_check(decoder, rows, fixture, block_check))
         executions.append(execution)
     block_data, block_evidence = prepare_evidence(
         executions, {"run_id": run_id, "fixture_sha256": digest}
     )
+    bsch_data, bsch_reference = prepare_bsch(executions, fixture, run_id, digest)
+    bsch_verdict = bsch_reference["verdict"] if bsch_reference is not None else None
     comparisons = []
     if mode == "differential":
         if fixture.get("expected_sysinfo") == [] and all(
@@ -339,13 +360,18 @@ def replay(path, output, mode, build_root, config, *, review=()):
     )
     if (
         crc_disagreement
+        or bsch_verdict == "fail"
         or any(check["verdict"] == "fail" for check in all_checks)
         or any(item["category"] in bad_comparisons for item in comparisons)
     ):
         verdict = "fail"
-    elif all(check["verdict"] == "pass" for check in all_checks) and all(
-        item["category"] in {"exact_agreement", "representation_difference"}
-        for item in comparisons
+    elif (
+        bsch_verdict != "inconclusive"
+        and all(check["verdict"] == "pass" for check in all_checks)
+        and all(
+            item["category"] in {"exact_agreement", "representation_difference"}
+            for item in comparisons
+        )
     ):
         verdict = "pass"
     rows = [row for group in groups for row in group]
@@ -365,11 +391,21 @@ def replay(path, output, mode, build_root, config, *, review=()):
         summary["block_evidence"] = block_evidence
     if block_checks:
         summary["block_checks"] = block_checks
-    save_run(Path(output), summary, rows, block_data)
+    if bsch_reference is not None:
+        summary["bsch_reference"] = bsch_reference
+    evidence_files = {
+        name: data
+        for name, data in (
+            ("blocks.jsonl", block_data),
+            ("bsch.jsonl", bsch_data),
+        )
+        if data is not None
+    }
+    save_run(Path(output), summary, rows, evidence_files)
     return summary
 
 
-def save_run(output, summary, rows, block_data=None):
+def save_run(output, summary, rows, evidence_files):
     logs = {}
     for execution in summary["executions"]:
         for stream, text in execution["outputs"].items():
@@ -387,8 +423,8 @@ def save_run(output, summary, rows, block_data=None):
         with (output / "records.jsonl").open("wb") as out:
             for row in rows:
                 out.write(canonical(row))
-        if block_data is not None:
-            (output / "blocks.jsonl").write_bytes(block_data)
+        for name, data in evidence_files.items():
+            (output / name).write_bytes(data)
         (output / ".summary.tmp").write_bytes(canonical(verify_summary))
         os.replace(output / ".summary.tmp", output / "summary.json")
     except BaseException:
