@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TETRA-TEST review evidence v1",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "category": {
+        "enum": [
+          "specification_ambiguity",
+          "potential_implementation_defect"
+        ]
+      },
+      "sequence": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "fields": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "detail": {
+        "type": "string",
+        "minLength": 1
+      },
+      "references": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      }
+    },
+    "required": [
+      "category",
+      "sequence",
+      "fields",
+      "detail",
+      "references"
+    ],
+    "additionalProperties": false
+  },
+  "maxItems": 64
+}

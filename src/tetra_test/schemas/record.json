@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TETRA-TEST record v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "fixture_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$"
+    },
+    "decoder": {
+      "enum": [
+        "reference",
+        "osmo-tetra",
+        "tetra-kit"
+      ]
+    },
+    "decoder_revision": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}$",
+      "minLength": 40,
+      "maxLength": 40
+    },
+    "stage": {
+      "enum": [
+        "mac-type1",
+        "mac-type2-crc",
+        "input"
+      ]
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bit_length": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 262144
+    },
+    "bits": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[01]*$",
+      "maxLength": 262144
+    },
+    "layer": {
+      "enum": [
+        "MAC",
+        null
+      ]
+    },
+    "message_type": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "crc_status": {
+      "enum": [
+        "pass",
+        "fail",
+        "unknown"
+      ]
+    },
+    "crc_evidence": {
+      "enum": [
+        "independent-registered-residue",
+        "upstream-reported",
+        "upstream-gated-output",
+        null
+      ]
+    },
+    "parser_status": {
+      "enum": [
+        "parsed",
+        "unsupported",
+        "malformed",
+        "incomplete",
+        "opaque",
+        "unavailable",
+        "error"
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "fixture_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "bits_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "input_format": {
+          "enum": [
+            "dl-continuous-type5",
+            "mac-type1",
+            "mac-type2-crc"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "synthetic",
+            "lab-plaintext",
+            "opaque"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "source_lines": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "required": [
+        "fixture_sha256",
+        "bits_sha256",
+        "input_format",
+        "scope",
+        "source",
+        "source_lines"
+      ],
+      "additionalProperties": false
+    },
+    "interpretation": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "upstream": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "fixture_id",
+    "decoder",
+    "decoder_revision",
+    "stage",
+    "sequence",
+    "bit_length",
+    "bits",
+    "layer",
+    "message_type",
+    "crc_status",
+    "crc_evidence",
+    "parser_status",
+    "warnings",
+    "provenance",
+    "interpretation",
+    "upstream"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "provenance": {
+            "properties": {
+              "scope": {
+                "const": "opaque"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "bits": {
+            "type": "null"
+          },
+          "interpretation": {
+            "type": "null"
+          },
+          "upstream": {
+            "type": "null"
+          },
+          "parser_status": {
+            "const": "opaque"
+          }
+        }
+      }
+    }
+  ]
+}

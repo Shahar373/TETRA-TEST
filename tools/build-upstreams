@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+build="${1:-$root/.build/upstream}"
+mkdir -p -- "$build"
+build="$(cd -- "$build" && pwd)"
+read_pin() {
+    python3 - "$root/src/tetra_test/upstreams.json" "$1" "$2" <<'PY'
+import json
+import sys
+with open(sys.argv[1], encoding="utf-8") as source:
+    print(json.load(source)[sys.argv[2]][sys.argv[3]])
+PY
+}
+jobs="${TETRA_BUILD_JOBS:-2}"
+for name in osmo-tetra tetra-kit; do
+    pin="$(read_pin "$name" revision)"
+    source="$root/third_party/$name"
+    component="$(read_pin "$name" source_dir)"
+    if [[ ! -e "$source/.git" || "$(git -C "$source" rev-parse HEAD)" != "$pin" ]]; then
+        echo "Missing or wrong revision for $name. Use git submodule update --init." >&2
+        exit 1
+    fi
+    target="$build/$component"
+    mkdir -p -- "$target"
+    rm -f -- "$target/build-attestation.json"
+    git -C "$source" archive "$pin" | tar -x -C "$target"
+    case "$name" in
+        osmo-tetra)
+            ldlibs="$(pkg-config --libs libosmocore talloc)"
+            make -C "$target/src" clean
+            make -C "$target/src" -j"$jobs" tetra-rx crc_test conv_enc_test \
+                LDLIBS="$ldlibs"
+            ;;
+        tetra-kit)
+            make -C "$target/decoder" clean
+            make -C "$target/decoder" -j"$jobs"
+            ;;
+    esac
+    python3 - "$name" "$pin" "$build/$(read_pin "$name" executable)" "$target" <<'PY'
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+decoder, revision, binary, directory = sys.argv[1:]
+digest = hashlib.sha256(Path(binary).read_bytes()).hexdigest()
+data = {"decoder": decoder, "revision": revision, "binary_sha256": digest}
+stamp = Path(directory) / "build-attestation.json"
+temp = stamp.with_suffix(".tmp")
+temp.write_text(json.dumps(data, sort_keys=True) + "\n", encoding="utf-8")
+temp.replace(stamp)
+PY
+done
