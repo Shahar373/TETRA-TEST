@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TETRA-TEST summary v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "fixture_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$"
+    },
+    "fixture_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "bits_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "application_revision": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{40}$",
+      "minLength": 40,
+      "maxLength": 40
+    },
+    "application_dirty": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "configuration": {
+      "type": "object"
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "upstream_pins": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9a-f]{40}$",
+        "minLength": 40,
+        "maxLength": 40
+      }
+    },
+    "executions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "decoder": {
+            "enum": [
+              "reference",
+              "osmo-tetra",
+              "tetra-kit"
+            ]
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "unavailable",
+              "error",
+              "skipped"
+            ]
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{40}$",
+            "minLength": 40,
+            "maxLength": 40
+          },
+          "binary_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "returncode": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "required": [
+          "decoder",
+          "status",
+          "revision",
+          "binary_sha256",
+          "returncode",
+          "detail",
+          "outputs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "record_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "enum": [
+              "exact_agreement",
+              "representation_difference",
+              "unsupported_feature",
+              "parser_disagreement",
+              "crc_disagreement",
+              "incomplete_result",
+              "invalid_input",
+              "specification_ambiguity",
+              "potential_implementation_defect"
+            ]
+          },
+          "sequence": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "detail": {
+            "type": "string"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "category",
+          "sequence",
+          "fields",
+          "detail",
+          "references"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "golden_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "decoder": {
+            "enum": [
+              "reference",
+              "osmo-tetra",
+              "tetra-kit"
+            ]
+          },
+          "verdict": {
+            "enum": [
+              "pass",
+              "fail",
+              "inconclusive"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "decoder",
+          "verdict",
+          "detail"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "fail",
+        "inconclusive"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "fixture_id",
+    "fixture_sha256",
+    "bits_sha256",
+    "application_revision",
+    "application_dirty",
+    "configuration",
+    "versions",
+    "upstream_pins",
+    "executions",
+    "record_count",
+    "comparisons",
+    "golden_checks",
+    "verdict"
+  ],
+  "additionalProperties": false
+}

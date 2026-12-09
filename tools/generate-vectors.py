@@ -1,0 +1,156 @@
+"""Regenerate fixed receive-side decoder inputs and independent golden values.
+
+EN 300 392-2 V2.3.2 §8.2/8.3 (block coding), §9.4.4 (test framing),
+§18.4.2 and §21.4.4 (MAC/MLE fields). This script generates a finite
+test corpus with invented parameters and no subscriber/user payload.
+"""
+
+import binascii
+import hashlib
+import json
+from pathlib import Path
+
+VECTORS = Path(__file__).resolve().parents[1] / "tests/vectors"
+
+
+def pack_fields(*fields):
+    return "".join(f"{value:0{width}b}" for value, width in fields)
+
+
+def crc_bits(data):
+    # Byte-aligned prefix evaluated by the standard-library implementation.
+    full_octets = len(data) // 8
+    prefix = bytes(int(data[i : i + 8], 2) for i in range(0, full_octets * 8, 8))
+    register = binascii.crc_hqx(prefix, 0xFFFF)
+    for char in data[full_octets * 8 :]:
+        register = (
+            (register << 1) ^ (0x1021 if ((register >> 15) != int(char)) else 0)
+        ) & 0xFFFF
+    return f"{register ^ 0xFFFF:016b}"
+
+
+def xor_scrambling(data, init):
+    state = init
+    taps = sum(
+        1 << (32 - index)
+        for index in (32, 26, 23, 22, 16, 12, 11, 10, 8, 7, 5, 4, 2, 1)
+    )
+    out = []
+    for bit in data:
+        new_bit = (state & taps).bit_count() % 2
+        state = (state >> 1) + (new_bit << 31)
+        out.append(str(int(bit) ^ new_bit))
+    return "".join(out)
+
+
+def coded_block(pdu, parameter, init, damaged_crc=False):
+    crc = crc_bits(pdu)
+    if damaged_crc:
+        crc = f"{int(crc, 2) ^ 1:016b}"
+    register = 0
+    encoded = []
+    block = pdu + crc + "0000"
+    for i, bit in enumerate(block):
+        register = ((register << 1) | int(bit)) & 31
+        polys = (0b10011, 0b11101) if i % 2 == 0 else (0b10011,)
+        encoded.extend(
+            str((register & polynomial).bit_count() % 2) for polynomial in polys
+        )
+    interleaved = ["0"] * len(encoded)
+    for i, bit in enumerate(encoded, start=1):
+        interleaved[(parameter * i) % len(encoded)] = bit
+    return xor_scrambling(interleaved, init)
+
+
+def burst(sysinfo, damaged_crc):
+    # Fixed invented cell code: colour 7, MCC 1, MNC 1, TN 1, FN 18, MN 2.
+    sync = pack_fields(
+        (0, 4), (7, 6), (0, 2), (18, 5), (2, 6), (0, 8), (1, 10), (1, 14), (0, 5)
+    )
+    cell_seed = (1 << 22) | (1 << 8) | (7 << 2) | 3
+    normal = "1011011100000110101101"
+    sync_training = "11000001100111001110100111000001100111"
+    frequency = "1" * 8 + "0" * 64 + "1" * 8
+    aach = xor_scrambling("0" * 30, cell_seed)
+    # Phase adjustment placeholders are sufficient for the hard-bit receiver
+    # fixture. They have no phase-modulator or waveform semantics here.
+    result = (
+        normal[10:]
+        + "00"
+        + frequency
+        + coded_block(sync, 11, 3)
+        + sync_training
+        + aach
+        + coded_block(sysinfo, 101, cell_seed, damaged_crc)
+        + "00"
+        + normal[:10]
+    )
+    assert len(result) == 510
+    return result
+
+
+def save(name, fmt, bits, expected, description):
+    payload = {
+        "schema_version": 1,
+        "fixture_id": name,
+        "format": fmt,
+        "scope": "synthetic",
+        "description": description,
+        "bit_length": len(bits),
+        "bits": bits,
+        "bits_sha256": hashlib.sha256(bits.encode()).hexdigest(),
+        "expected_bits": expected,
+    }
+    (VECTORS / f"{name}.json").write_text(json.dumps(payload, indent=2) + "\n")
+
+
+def main():
+    for name, carrier, offset, area in (
+        ("baseline", 400, 0, 0),
+        ("offset", 801, 2, 12),
+    ):
+        sysinfo = pack_fields(
+            (2, 2),
+            (0, 2),
+            (carrier, 12),
+            (4, 4),
+            (offset, 2),
+            (0, 3),
+            (0, 1),
+            (0, 2),
+            (1, 3),
+            (0, 4),
+            (0, 4),
+            (0, 4),
+            (0, 1),
+            (2, 16),
+            (0, 2),
+            (0, 20),
+            (area, 14),
+            (0xFFFF, 16),
+            (0, 12),
+        )
+        save(
+            f"sysinfo-{name}",
+            "mac-type2-crc",
+            sysinfo + crc_bits(sysinfo),
+            sysinfo,
+            "Synthetic SYSINFO and complemented CRC-16, with the independently assembled Type 1 bits",
+        )
+        stream = (
+            burst(sysinfo, True)
+            + burst(sysinfo, True)
+            + burst(sysinfo, False)
+            + "0" * 64
+        )
+        save(
+            f"downlink-{name}",
+            "dl-continuous-type5",
+            stream,
+            sysinfo,
+            "Two SYNC acquisition bursts with bad SYSINFO CRC, then one clean SYSINFO and drain bits",
+        )
+
+
+if __name__ == "__main__":
+    main()

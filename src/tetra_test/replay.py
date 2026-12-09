@@ -1,0 +1,335 @@
+"""Deterministic execution, provenance, and safe result publication."""
+
+import importlib.metadata
+import os
+import platform
+import shutil
+import subprocess
+from pathlib import Path
+
+from . import __version__
+from .adapters.offline import PINS, Execution, find_executable, run_decoder
+from .analysis import compare, finding
+from .core import (
+    InputError,
+    canonical,
+    load_fixture,
+    read_limited,
+    sha256,
+    strict_json,
+    validate,
+)
+from .protocol import SYSINFO_SPEC, parse_mac, verify_mac_crc
+
+REPO = Path(__file__).resolve().parents[2]
+DEFAULT_CONFIG = {"decoder_timeout_seconds": 15}
+DECODERS = {
+    "reference": ("reference",),
+    "osmo-tetra": ("osmo-tetra",),
+    "tetra-kit": ("tetra-kit",),
+    "differential": ("osmo-tetra", "tetra-kit"),
+}
+
+
+def application_version():
+    worktree = REPO
+    if not (worktree / ".git").exists():
+        return None, None
+    try:
+        revision = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=worktree,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+        status = subprocess.check_output(
+            ["git", "status", "--porcelain", "--ignore-submodules=untracked"],
+            cwd=worktree,
+        )
+        return revision, bool(status)
+    except (OSError, subprocess.CalledProcessError):
+        return None, None
+
+
+def record(
+    fixture,
+    digest,
+    run_id,
+    execution,
+    sequence,
+    *,
+    bits=None,
+    stage=None,
+    status=None,
+    crc="unknown",
+    evidence=None,
+    upstream=None,
+    lines=(),
+):
+    stage = stage or fixture["format"]
+    parsed = parse_mac(bits, crc) if bits is not None else None
+    warnings = list(parsed["warnings"]) if parsed else []
+    # The independent interpreter can verify the residue only with the included Type 2 CRC.
+    if parsed and evidence != "independent-registered-residue":
+        parsed["verified"] = False
+    if execution.detail:
+        warnings.append(execution.detail)
+    result = {
+        "schema_version": 1,
+        "run_id": run_id,
+        "fixture_id": fixture["fixture_id"],
+        "decoder": execution.decoder,
+        "decoder_revision": execution.revision,
+        "sequence": sequence,
+        "stage": stage if stage != "dl-continuous-type5" else "input",
+        "bit_length": len(bits)
+        if bits is not None
+        else (fixture["bit_length"] if status == "opaque" else None),
+        "bits": bits,
+        "layer": "MAC" if parsed else None,
+        "message_type": parsed["message_type"] if parsed else None,
+        "crc_status": crc,
+        "crc_evidence": evidence,
+        "parser_status": status or parsed["status"],
+        "warnings": warnings,
+        "interpretation": parsed,
+        "upstream": upstream,
+        "provenance": {
+            "fixture_sha256": digest,
+            "bits_sha256": fixture["bits_sha256"],
+            "input_format": fixture["format"],
+            "scope": fixture["scope"],
+            "source": "decoder-stdout" if lines else "fixture-manifest",
+            "source_lines": list(lines),
+        },
+    }
+    return validate("record", result)
+
+
+def run_one(decoder, fixture, digest, run_id, revision, build_root, config):
+    execution = Execution(
+        decoder, revision if decoder == "reference" else PINS[decoder]["revision"]
+    )
+    fmt = fixture["format"]
+    if fixture["scope"] == "opaque":
+        execution.status, execution.detail = "skipped", "input marked opaque"
+        return execution, [
+            record(fixture, digest, run_id, execution, 0, status="opaque")
+        ]
+    if decoder == "reference" and fmt != "dl-continuous-type5":
+        execution.status = "completed"
+        bits = fixture["bits"]
+        crc, evidence = "unknown", None
+        if fmt == "mac-type2-crc":
+            crc = verify_mac_crc(bits)
+            if len(bits) != 140:
+                execution.detail = (
+                    "Type 2 MAC blocks require 124 data bits and 16 CRC bits"
+                )
+                return execution, [
+                    record(fixture, digest, run_id, execution, 0, status="malformed")
+                ]
+            evidence, bits = "independent-registered-residue", bits[:124]
+        return execution, [
+            record(
+                fixture,
+                digest,
+                run_id,
+                execution,
+                0,
+                bits=bits,
+                stage="mac-type1",
+                crc=crc,
+                evidence=evidence,
+            )
+        ]
+    if decoder != "reference" and fmt == "dl-continuous-type5":
+        execution = run_decoder(
+            decoder, fixture, build_root, config["decoder_timeout_seconds"]
+        )
+        if execution.observations:
+            return execution, [
+                record(
+                    fixture,
+                    digest,
+                    run_id,
+                    execution,
+                    index,
+                    bits=item["bits"],
+                    stage="mac-type1",
+                    crc="pass",
+                    evidence=item["crc_evidence"],
+                    upstream=item["detail"],
+                    lines=item["lines"],
+                )
+                for index, item in enumerate(execution.observations)
+            ]
+        status = "incomplete" if execution.status == "completed" else execution.status
+    else:
+        execution.detail = f"{decoder} cannot read {fmt}"
+        status = "unsupported"
+    return execution, [record(fixture, digest, run_id, execution, 0, status=status)]
+
+
+def golden_check(decoder, rows, fixture):
+    expected = fixture.get("expected_bits")
+    if (
+        expected is not None
+        and fixture["format"] == "mac-type2-crc"
+        and len(expected) == 140
+    ):
+        if fixture["bits"] != expected:
+            return {
+                "decoder": decoder,
+                "verdict": "fail",
+                "detail": "Type 2 bits differ from expected",
+            }
+        expected = expected[:124]
+    if any(
+        row["crc_status"] == "fail" or row["parser_status"] in {"malformed", "error"}
+        for row in rows
+    ):
+        verdict, detail = "fail", "CRC, parser, or process failure"
+    elif len(rows) != 1 or rows[0]["parser_status"] != "parsed" or expected is None:
+        verdict, detail = (
+            "inconclusive",
+            "Requires one parsed observation and expected bits",
+        )
+    elif rows[0]["bits"] != expected or rows[0]["warnings"]:
+        verdict, detail = (
+            "fail",
+            "Type 1 bits or parser warnings diverge from the clean fixture",
+        )
+    else:
+        verdict, detail = "pass", "Type 1 bits agree with the independent fixture"
+    return {"decoder": decoder, "verdict": verdict, "detail": detail}
+
+
+def replay(path, output, mode, build_root, config, *, review=()):
+    fixture, digest = load_fixture(path)
+    config = validate("config", config)
+    review = validate("review", list(review) if isinstance(review, tuple) else review)
+    if review and mode != "differential":
+        raise InputError("review evidence applies only to differential comparison")
+    revision, dirty = application_version()
+    pins = {name: pin["revision"] for name, pin in PINS.items()}
+    versions = {
+        "python": platform.python_version(),
+        "tetra-test": __version__,
+        "jsonschema": importlib.metadata.version("jsonschema"),
+        "platform": f"{platform.system()}/{platform.machine()}",
+    }
+    if fixture["scope"] != "opaque" and fixture["format"] == "dl-continuous-type5":
+        for name in DECODERS[mode]:
+            if name in PINS:
+                _, binary_hash, _ = find_executable(name, build_root)
+                if binary_hash is not None:
+                    versions[f"{name}-binary-sha256"] = binary_hash
+    identity = {
+        "fixture_sha256": digest,
+        "application_revision": revision,
+        "application_dirty": dirty,
+        "configuration": {**config, "mode": mode, "review": review},
+        "versions": versions,
+        "upstream_pins": pins,
+    }
+    run_id = sha256(canonical(identity))
+    executions, groups, checks = [], [], []
+    for decoder in DECODERS[mode]:
+        execution, rows = run_one(
+            decoder, fixture, digest, run_id, revision, build_root, config
+        )
+        groups.append(rows)
+        checks.append(golden_check(decoder, rows, fixture))
+        executions.append(execution.manifest())
+    comparisons = compare(*groups) + review if mode == "differential" else []
+    if mode == "differential":
+        for check in checks:
+            if check["verdict"] == "fail" and any(
+                row["bits"] is not None for group in groups for row in group
+            ):
+                comparisons.append(
+                    finding(
+                        "potential_implementation_defect",
+                        None,
+                        (),
+                        f"{check['decoder']} diverged from the fixture or failed",
+                        (SYSINFO_SPEC,),
+                    )
+                )
+    bad_comparisons = {
+        "parser_disagreement",
+        "crc_disagreement",
+        "invalid_input",
+        "potential_implementation_defect",
+    }
+    verdict = "inconclusive"
+    if any(check["verdict"] == "fail" for check in checks) or any(
+        item["category"] in bad_comparisons for item in comparisons
+    ):
+        verdict = "fail"
+    elif all(check["verdict"] == "pass" for check in checks) and all(
+        item["category"] in {"exact_agreement", "representation_difference"}
+        for item in comparisons
+    ):
+        verdict = "pass"
+    rows = [row for group in groups for row in group]
+    summary = {
+        "schema_version": 1,
+        "run_id": run_id,
+        "fixture_id": fixture["fixture_id"],
+        **identity,
+        "bits_sha256": fixture["bits_sha256"],
+        "record_count": len(rows),
+        "executions": executions,
+        "comparisons": comparisons,
+        "golden_checks": checks,
+        "verdict": verdict,
+    }
+    save_run(Path(output), summary, rows)
+    return summary
+
+
+def save_run(output, summary, rows):
+    logs = {}
+    for execution in summary["executions"]:
+        for stream, text in execution["outputs"].items():
+            name = f"{execution['decoder']}.{stream}.txt"
+            logs[name] = text.encode()
+        execution["outputs"] = {
+            stream: sha256(logs[f"{execution['decoder']}.{stream}.txt"])
+            for stream in execution["outputs"]
+        }
+    verify_summary = validate("summary", summary)
+    output.mkdir(parents=True, exist_ok=False)
+    try:
+        for name, data in logs.items():
+            (output / name).write_bytes(data)
+        with (output / "records.jsonl").open("wb") as out:
+            for row in rows:
+                out.write(canonical(row))
+        (output / ".summary.tmp").write_bytes(canonical(verify_summary))
+        os.replace(output / ".summary.tmp", output / "summary.json")
+    except BaseException:
+        shutil.rmtree(output)
+        raise
+
+
+def load_records(directory):
+    summary = validate(
+        "summary", strict_json(read_limited(Path(directory) / "summary.json"))
+    )
+    with (Path(directory) / "records.jsonl").open("rb") as source:
+        for i in range(summary["record_count"]):
+            line = source.readline(2_097_153)
+            if not line or len(line) > 2_097_152:
+                raise InputError(f"missing or oversized JSONL record {i}")
+            row = validate("record", strict_json(line))
+            if (
+                row["run_id"] != summary["run_id"]
+                or row["fixture_id"] != summary["fixture_id"]
+            ):
+                raise InputError(f"provenance mismatch on record {i}")
+            yield row
+        if source.read(1):
+            raise InputError("JSONL has extra records")

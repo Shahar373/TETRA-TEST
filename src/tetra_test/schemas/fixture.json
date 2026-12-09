@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TETRA-TEST fixture v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "fixture_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$"
+    },
+    "format": {
+      "enum": [
+        "dl-continuous-type5",
+        "mac-type1",
+        "mac-type2-crc"
+      ]
+    },
+    "scope": {
+      "enum": [
+        "synthetic",
+        "lab-plaintext",
+        "opaque"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "bit_length": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 262144
+    },
+    "bits": {
+      "type": "string",
+      "pattern": "^[01]*$",
+      "maxLength": 262144
+    },
+    "bits_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "expected_bits": {
+      "type": "string",
+      "pattern": "^[01]*$",
+      "maxLength": 262144
+    }
+  },
+  "required": [
+    "schema_version",
+    "fixture_id",
+    "format",
+    "scope",
+    "description",
+    "bit_length",
+    "bits",
+    "bits_sha256"
+  ],
+  "additionalProperties": false
+}

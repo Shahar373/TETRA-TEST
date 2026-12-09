@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tetra-test"
+version = "0.1.0"
+description = "Offline TETRA conformance research for synthetic and approved laboratory fixtures"
+requires-python = ">=3.10"
+dependencies = ["jsonschema>=4.18,<5"]
+license = "AGPL-3.0-only"
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
+
+[project.scripts]
+tetra-test = "tetra_test.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tetra_test = ["schemas/*.json", "upstreams.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
