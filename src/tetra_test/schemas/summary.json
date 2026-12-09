@@ -408,38 +408,50 @@
           "pattern": "^[0-9a-f]{64}$"
         },
         "manifest_sha256": {
-          "type": "string",
-          "minLength": 64,
-          "maxLength": 64,
-          "pattern": "^[0-9a-f]{64}$"
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "reference_bits_sha256": {
-          "type": "string",
-          "minLength": 64,
-          "maxLength": 64,
-          "pattern": "^[0-9a-f]{64}$"
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "sample_count": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 2097424
+          "maximum": 2400000
         },
         "sample_rate_hz": {
-          "enum": [
-            72000,
-            144000,
-            288000
-          ]
+          "type": "integer",
+          "minimum": 72000,
+          "maximum": 2400000
         },
         "reference_sample": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 2097424
+          "maximum": 2400000
         },
         "estimated_frequency_hz": {
           "type": "number",
-          "minimum": -4500,
-          "maximum": 4500
+          "minimum": -18000,
+          "maximum": 18000
         },
         "coherence": {
           "type": "number",
@@ -453,9 +465,16 @@
           "multipleOf": 2
         },
         "mismatched_bits": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 262144
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 262144
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "first_mismatch": {
           "anyOf": [
@@ -468,6 +487,40 @@
               "type": "null"
             }
           ]
+        },
+        "scope": {
+          "enum": [
+            "synthetic",
+            "lab-plaintext"
+          ]
+        },
+        "acquisition": {
+          "enum": [
+            "window",
+            "sync"
+          ]
+        },
+        "processing_sample_rate_hz": {
+          "enum": [
+            72000,
+            144000,
+            288000
+          ]
+        },
+        "processing_reference_sample": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2400000
+        },
+        "sync_score": {
+          "type": "number",
+          "minimum": 0.76,
+          "maximum": 1
+        },
+        "max_bursts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 514
         }
       },
       "allOf": [
@@ -485,10 +538,52 @@
                 "type": "null"
               }
             }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "scope"
+            ],
+            "properties": {
+              "scope": {
+                "const": "lab-plaintext"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "max_bursts",
+              "acquisition",
+              "sync_score"
+            ],
+            "properties": {
+              "manifest_sha256": {
+                "type": "null"
+              },
+              "reference_bits_sha256": {
+                "type": "null"
+              },
+              "mismatched_bits": {
+                "type": "null"
+              },
+              "first_mismatch": {
+                "type": "null"
+              },
+              "acquisition": {
+                "const": "sync"
+              }
+            }
           },
           "else": {
             "properties": {
-              "first_mismatch": {
+              "manifest_sha256": {
+                "type": "string"
+              },
+              "reference_bits_sha256": {
+                "type": "string"
+              },
+              "mismatched_bits": {
                 "type": "integer"
               }
             }

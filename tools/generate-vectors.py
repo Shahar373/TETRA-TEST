@@ -218,6 +218,24 @@ def main():
             expected_burst(2063, "pass", "pass"),
         ],
     )
+    aligned = stream[len(prefix) :] + "0"
+    save(
+        "downlink-blind-multi",
+        "dl-continuous-type5",
+        aligned,
+        [
+            {"burst_start_bit": 1020, "bits": baseline},
+            {"burst_start_bit": 2040, "bits": alternate},
+        ],
+        "Burst-aligned two-message fixture for blind acquisition and sample-rate conversion",
+        expected_sync=[
+            expected_burst(0, "pass", "fail", acquisition=True),
+            expected_burst(510, "pass", "fail"),
+            expected_burst(1020, "pass", "pass"),
+            expected_burst(1530, "pass", "fail"),
+            expected_burst(2040, "pass", "pass"),
+        ],
+    )
     rejected = (
         burst(baseline, True) * 2 + burst(alternate, True, damaged_bsch=True) + "0" * 64
     )

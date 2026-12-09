@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Added blind continuous downlink SYNC acquisition with independent BSCH CRC confirmation.
+- Added rational IQ resampling with input and processing sample coordinates in reports.
+- Added approved offline plaintext laboratory IQ replay and an observational result without golden data.
+- Verified the laboratory workflow with synthetic IQ. SDR capture verification is pending.
+
 ## 0.4.0
 
 - Added synthetic π/4-DQPSK IQ generation, matched-filter reception and
