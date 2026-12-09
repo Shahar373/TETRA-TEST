@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scope",
+    "profile",
+    "encoding",
+    "fixture_sha256",
+    "samples_sha256",
+    "sample_count",
+    "sample_rate_hz",
+    "reference_window_start",
+    "bit_count",
+    "impairments"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "scope": {
+      "const": "synthetic"
+    },
+    "profile": {
+      "const": "tetra-pi4-dqpsk-rrc/v1"
+    },
+    "encoding": {
+      "const": "cf32le"
+    },
+    "fixture_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "samples_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sample_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2097424
+    },
+    "sample_rate_hz": {
+      "enum": [
+        72000,
+        144000,
+        288000
+      ]
+    },
+    "reference_window_start": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2097424
+    },
+    "bit_count": {
+      "type": "integer",
+      "minimum": 510,
+      "maximum": 262144,
+      "multipleOf": 2
+    },
+    "impairments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_offset",
+        "frequency_offset_hz",
+        "snr_db",
+        "seed"
+      ],
+      "properties": {
+        "sample_offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15
+        },
+        "frequency_offset_hz": {
+          "type": "number",
+          "minimum": -1800,
+          "maximum": 1800
+        },
+        "snr_db": {
+          "type": "number",
+          "minimum": -20,
+          "maximum": 80
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      }
+    }
+  }
+}

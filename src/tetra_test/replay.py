@@ -264,12 +264,22 @@ def golden_check(decoder, rows, fixture, block_check=None):
     return {"decoder": decoder, "verdict": verdict, "detail": detail}
 
 
-def replay(path, output, mode, build_root, config, *, review=()):
+def replay(path, output, mode, build_root, config, *, review=(), iq_capture=None):
     fixture, digest = load_fixture(path)
     config = validate("config", config)
     review = validate("review", list(review) if isinstance(review, tuple) else review)
     if review and mode != "differential":
         raise InputError("review evidence applies only to differential comparison")
+    iq = None
+    if iq_capture is not None:
+        from .iq import recover
+
+        iq = recover(iq_capture, fixture, digest)
+        fixture = {
+            **fixture,
+            "bits": iq.bits,
+            "bits_sha256": sha256(iq.bits.encode("ascii")),
+        }
     revision, dirty = application_version()
     pins = {name: pin["revision"] for name, pin in PINS.items()}
     versions = {
@@ -297,6 +307,9 @@ def replay(path, output, mode, build_root, config, *, review=()):
         "versions": versions,
         "upstream_pins": pins,
     }
+    if iq is not None:
+        identity["iq_evidence"] = iq.evidence
+        versions["numpy"] = iq.numpy_version
     run_id = sha256(canonical(identity))
     executions, groups, checks, block_checks = [], [], [], []
     expected_sync = fixture.get("expected_sync")
@@ -359,7 +372,8 @@ def replay(path, output, mode, build_root, config, *, review=()):
         item["category"] == "crc_disagreement" for item in block_evidence["comparisons"]
     )
     if (
-        crc_disagreement
+        (iq is not None and iq.evidence["mismatched_bits"] > 0)
+        or crc_disagreement
         or bsch_verdict == "fail"
         or any(check["verdict"] == "fail" for check in all_checks)
         or any(item["category"] in bad_comparisons for item in comparisons)
@@ -401,6 +415,8 @@ def replay(path, output, mode, build_root, config, *, review=()):
         )
         if data is not None
     }
+    if iq is not None:
+        evidence_files["recovered-type5.txt"] = iq.bits.encode("ascii")
     save_run(Path(output), summary, rows, evidence_files)
     return summary
 

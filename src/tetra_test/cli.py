@@ -9,7 +9,15 @@ from . import __version__
 from .adapters.offline import PINS, find_executable
 from .block_evidence import verify_evidence
 from .bsch_evidence import verify_bsch
-from .core import InputError, load_fixture, read_limited, sha256, strict_json, validate
+from .core import (
+    MAX_BITS,
+    InputError,
+    load_fixture,
+    read_limited,
+    sha256,
+    strict_json,
+    validate,
+)
 from .inspector import inspect
 from .protocol import parse_mac
 from .replay import DECODERS, DEFAULT_CONFIG, load_records, replay
@@ -32,6 +40,14 @@ def report(path, as_json):
                 raise InputError(f"decoder log hash mismatch: {log.name}")
     evidence = verify_evidence(root, summary)
     bsch = verify_bsch(root, summary)
+    iq = summary.get("iq_evidence")
+    if iq is not None:
+        recovered = read_limited(root / "recovered-type5.txt", MAX_BITS)
+        if (
+            len(recovered) != iq["bit_count"]
+            or sha256(recovered) != summary["bits_sha256"]
+        ):
+            raise InputError("recovered Type 5 evidence hash or bit count mismatch")
     if as_json:
         emit(summary)
         return
@@ -68,6 +84,11 @@ def report(path, as_json):
             f"BSCH reference {bsch['verdict']}  |  {bsch['count']} burst coordinates  |  "
             f"{bsch['comparisons']['exact_agreement']} matching Type 1 comparisons"
         )
+    if iq is not None:
+        print(
+            f"IQ Type 5 bit disagreements {iq['mismatched_bits']}/{iq['bit_count']}  |  "
+            f"Estimated frequency offset {iq['estimated_frequency_hz']:.2f} Hz"
+        )
     print(f"Run {summary['run_id']}")
 
 
@@ -103,6 +124,26 @@ def arguments():
         )
         if label == "replay":
             command.add_argument("--mode", choices=DECODERS, default="reference")
+    iq = commands.add_parser(
+        "iq", help="offline synthetic π/4-DQPSK conformance"
+    ).add_subparsers(dest="iq_command", required=True)
+    synth = iq.add_parser("synthesize")
+    synth.add_argument("fixture")
+    synth.add_argument("--out", required=True)
+    synth.add_argument("--sps", type=int, choices=(4, 8, 16), default=8)
+    synth.add_argument("--sample-offset", type=int, default=3)
+    synth.add_argument("--frequency-offset-hz", type=float, default=900)
+    synth.add_argument("--snr-db", type=float, default=20)
+    synth.add_argument("--seed", type=int, default=26)
+    iq_compare = iq.add_parser("compare")
+    iq_compare.add_argument(
+        "capture", help="directory containing iq.json and signal.cf32"
+    )
+    iq_compare.add_argument("--fixture", required=True)
+    iq_compare.add_argument("--out", required=True)
+    iq_compare.add_argument("--build-root", default=".build/upstream")
+    iq_compare.add_argument("--config")
+
     report_command = commands.add_parser("report")
     report_command.add_argument("directory")
     report_command.add_argument("--json", action="store_true")
@@ -137,6 +178,7 @@ def main(argv=None):
                     "bsch_cross_check": "coordinate-bearing offline SYNC bursts",
                     "uplink": "unsupported",
                     "hardware_input": "unsupported",
+                    "iq_fixture_input": "synthetic cf32le π/4-DQPSK with tetra-test[iq]",
                     "differential": "ready"
                     if all(item["status"] == "ready" for item in checks.values())
                     else "unavailable",
@@ -198,6 +240,37 @@ def main(argv=None):
             )
             report(args.out, False)
             return {"pass": 0, "fail": 1, "inconclusive": 2}[result["verdict"]]
+        elif args.command == "iq":
+            if args.iq_command == "synthesize":
+                from .iq import synthesize
+
+                emit(
+                    synthesize(
+                        args.fixture,
+                        args.out,
+                        sps=args.sps,
+                        sample_offset=args.sample_offset,
+                        frequency_hz=args.frequency_offset_hz,
+                        snr_db=args.snr_db,
+                        seed=args.seed,
+                    )
+                )
+            else:
+                config = (
+                    strict_json(read_limited(args.config))
+                    if args.config
+                    else DEFAULT_CONFIG
+                )
+                result = replay(
+                    args.fixture,
+                    args.out,
+                    "differential",
+                    args.build_root,
+                    config,
+                    iq_capture=args.capture,
+                )
+                report(args.out, False)
+                return {"pass": 0, "fail": 1, "inconclusive": 2}[result["verdict"]]
         elif args.command == "report":
             report(args.directory, args.json)
         elif args.command == "selftest":

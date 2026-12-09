@@ -3,6 +3,9 @@
 The first three integration gates below now have software fixture coverage.
 See [Phase 3 reference results](PHASE3_REFERENCE.md) for verification and
 the remaining equipment checkpoint.
+[The synthetic IQ gate](SYNTHETIC_IQ.md) now exercises the entire offline
+path from complex samples to the decoded fixtures. Acquisition without
+a reference window and resampling remain open.
 
 The current integration can identify continuous downlink SYNC bursts
 in an offline Type 5 hard-bit fixture, compare upstream CRC evidence at
