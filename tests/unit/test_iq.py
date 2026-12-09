@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from tetra_test.core import InputError, canonical, load_fixture, sha256, strict_json
-from tetra_test.iq import SYMBOL_RATE, _symbols, recover, synthesize
+from tetra_test.iq import SYMBOL_RATE, _symbols, recover, recover_lab, synthesize
 
 np = pytest.importorskip("numpy")
 
@@ -125,3 +125,97 @@ def test_synthesis_is_deterministic(vectors, tmp_path):
 def test_nonfinite_synthesis_parameters(vectors, tmp_path, override):
     with pytest.raises(InputError, match="must be finite"):
         emit_capture(vectors / "downlink-baseline.json", tmp_path / "bad", **override)
+
+
+@pytest.mark.parametrize(
+    ("rate", "lead", "delay", "offset"),
+    [
+        (144_000, 0, 7, 0),
+        (144_000, 731, 5, -1200),
+        (96_000, 297, 6, 700),
+        (250_000, 383, 3, 900),
+        (1_000_000, 1677, 5, -1300),
+    ],
+)
+def test_sync_acquisition_without_timing_prior(
+    vectors, tmp_path, rate, lead, delay, offset
+):
+    pytest.importorskip("scipy")
+    source = vectors / "downlink-blind-multi.json"
+    capture = tmp_path / "capture"
+    manifest = emit_capture(
+        source,
+        capture,
+        blind=True,
+        leading_symbols=lead,
+        sample_rate_hz=rate,
+        sample_offset=delay,
+        frequency_hz=offset,
+    )
+    assert manifest["acquisition"] == "sync"
+    assert "reference_window_start" not in manifest
+    assert "leading_symbols" not in manifest
+    fixture, digest = load_fixture(source)
+    result = recover(capture, fixture, digest)
+    assert result.bits == fixture["bits"]
+    assert result.evidence["acquisition"] == "sync"
+    assert result.evidence["sample_rate_hz"] == rate
+    assert result.evidence["processing_sample_rate_hz"] == 144_000
+    expected_start = ((8 + lead) * 8 + delay) * rate / 144_000
+    assert result.evidence["reference_sample"] == pytest.approx(
+        expected_start, abs=1 + rate / 144_000
+    )
+    assert result.evidence["estimated_frequency_hz"] == pytest.approx(offset, abs=65)
+    assert (result.scipy_version is not None) == (rate != 144_000)
+
+
+def test_lab_capture_rejects_unapproved_or_malformed_input(vectors, tmp_path):
+    with pytest.raises(InputError, match="approved plaintext"):
+        recover_lab(
+            tmp_path / "missing",
+            sample_rate_hz=144_000,
+            max_bursts=1,
+            approved_plaintext=False,
+        )
+    source = vectors / "downlink-blind-multi.json"
+    with pytest.raises(InputError, match="ratio outside"):
+        emit_capture(
+            source, tmp_path / "invalid-rate", blind=True, sample_rate_hz=250_001
+        )
+    path = tmp_path / "signal.cf32"
+    path.write_bytes(b"x")
+    settings = {"sample_rate_hz": 144_000, "max_bursts": 5, "approved_plaintext": True}
+    with pytest.raises(InputError, match="complete I/Q sample pairs"):
+        recover_lab(path, **settings)
+    path.write_bytes(np.ones(10, dtype="<c8").tobytes())
+    with pytest.raises(InputError, match="too short"):
+        recover_lab(path, **settings)
+    noise = np.random.default_rng(697).standard_normal((2, 4500))
+    path.write_bytes((noise[0] + 1j * noise[1]).astype("<c8").tobytes())
+    with pytest.raises(InputError, match="no complete SYNC"):
+        recover_lab(path, **settings)
+
+
+def test_sync_training_requires_passing_bsch_crc(vectors, tmp_path):
+    source, _ = load_fixture(vectors / "downlink-no-valid-sysinfo.json")
+    bits = source["bits"][1020:1530]
+    path = tmp_path / "bad-bsch.json"
+    path.write_bytes(
+        canonical(
+            {
+                "schema_version": 1,
+                "fixture_id": "bad-bsch",
+                "scope": "synthetic",
+                "format": "dl-continuous-type5",
+                "description": "Complete SYNC burst with invalid BSCH CRC",
+                "bit_length": len(bits),
+                "bits": bits,
+                "bits_sha256": sha256(bits.encode("ascii")),
+            }
+        )
+    )
+    capture = tmp_path / "capture"
+    emit_capture(path, capture, blind=True)
+    fixture, digest = load_fixture(path)
+    with pytest.raises(InputError, match="no complete SYNC.*BSCH CRC"):
+        recover(capture, fixture, digest)

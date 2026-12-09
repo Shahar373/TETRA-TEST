@@ -20,7 +20,7 @@ from .core import (
 )
 from .inspector import inspect
 from .protocol import parse_mac
-from .replay import DECODERS, DEFAULT_CONFIG, load_records, replay
+from .replay import DECODERS, DEFAULT_CONFIG, load_records, replay, replay_lab_iq
 
 
 def emit(value):
@@ -48,6 +48,14 @@ def report(path, as_json):
             or sha256(recovered) != summary["bits_sha256"]
         ):
             raise InputError("recovered Type 5 evidence hash or bit count mismatch")
+        if iq.get("scope") == "lab-plaintext":
+            fixture_path = root / "laboratory-type5.json"
+            fixture, digest = load_fixture(fixture_path)
+            if (
+                digest != summary["fixture_sha256"]
+                or fixture["bits_sha256"] != summary["bits_sha256"]
+            ):
+                raise InputError("laboratory Type 5 fixture provenance mismatch")
     if as_json:
         emit(summary)
         return
@@ -85,9 +93,13 @@ def report(path, as_json):
             f"{bsch['comparisons']['exact_agreement']} matching Type 1 comparisons"
         )
     if iq is not None:
+        comparison = (
+            f"Type 5 bit disagreements {iq['mismatched_bits']}/{iq['bit_count']}"
+            if iq["mismatched_bits"] is not None
+            else f"Recovered {iq['bit_count']} Type 5 bits (observational)"
+        )
         print(
-            f"IQ Type 5 bit disagreements {iq['mismatched_bits']}/{iq['bit_count']}  |  "
-            f"Estimated frequency offset {iq['estimated_frequency_hz']:.2f} Hz"
+            f"IQ {comparison}  |  Estimated frequency offset {iq['estimated_frequency_hz']:.2f} Hz"
         )
     print(f"Run {summary['run_id']}")
 
@@ -125,7 +137,7 @@ def arguments():
         if label == "replay":
             command.add_argument("--mode", choices=DECODERS, default="reference")
     iq = commands.add_parser(
-        "iq", help="offline synthetic π/4-DQPSK conformance"
+        "iq", help="offline π/4-DQPSK synthetic conformance and approved lab replay"
     ).add_subparsers(dest="iq_command", required=True)
     synth = iq.add_parser("synthesize")
     synth.add_argument("fixture")
@@ -135,6 +147,9 @@ def arguments():
     synth.add_argument("--frequency-offset-hz", type=float, default=900)
     synth.add_argument("--snr-db", type=float, default=20)
     synth.add_argument("--seed", type=int, default=26)
+    synth.add_argument("--blind", action="store_true")
+    synth.add_argument("--leading-symbols", type=int, default=0)
+    synth.add_argument("--sample-rate-hz", type=int)
     iq_compare = iq.add_parser("compare")
     iq_compare.add_argument(
         "capture", help="directory containing iq.json and signal.cf32"
@@ -143,6 +158,18 @@ def arguments():
     iq_compare.add_argument("--out", required=True)
     iq_compare.add_argument("--build-root", default=".build/upstream")
     iq_compare.add_argument("--config")
+    lab = iq.add_parser(
+        "lab-replay",
+        help="observational replay of approved offline laboratory cf32le IQ",
+    )
+    lab.add_argument("capture", help="raw little-endian float32 I/Q sample file")
+    lab.add_argument("--sample-rate-hz", type=int, required=True)
+    lab.add_argument("--approved-lab-plaintext", action="store_true", required=True)
+    lab.add_argument("--fixture-id", default="approved-lab-iq")
+    lab.add_argument("--max-bursts", type=int, default=64)
+    lab.add_argument("--out", required=True)
+    lab.add_argument("--build-root", default=".build/upstream")
+    lab.add_argument("--config")
 
     report_command = commands.add_parser("report")
     report_command.add_argument("directory")
@@ -179,6 +206,7 @@ def main(argv=None):
                     "uplink": "unsupported",
                     "hardware_input": "unsupported",
                     "iq_fixture_input": "synthetic cf32le π/4-DQPSK with tetra-test[iq]",
+                    "iq_lab_input": "approved offline plaintext cf32le with tetra-test[iq]",
                     "differential": "ready"
                     if all(item["status"] == "ready" for item in checks.values())
                     else "unavailable",
@@ -253,6 +281,9 @@ def main(argv=None):
                         frequency_hz=args.frequency_offset_hz,
                         snr_db=args.snr_db,
                         seed=args.seed,
+                        blind=args.blind,
+                        leading_symbols=args.leading_symbols,
+                        sample_rate_hz=args.sample_rate_hz,
                     )
                 )
             else:
@@ -261,14 +292,26 @@ def main(argv=None):
                     if args.config
                     else DEFAULT_CONFIG
                 )
-                result = replay(
-                    args.fixture,
-                    args.out,
-                    "differential",
-                    args.build_root,
-                    config,
-                    iq_capture=args.capture,
-                )
+                if args.iq_command == "lab-replay":
+                    result = replay_lab_iq(
+                        args.capture,
+                        args.out,
+                        args.build_root,
+                        config,
+                        sample_rate_hz=args.sample_rate_hz,
+                        max_bursts=args.max_bursts,
+                        approved_plaintext=args.approved_lab_plaintext,
+                        fixture_id=args.fixture_id,
+                    )
+                else:
+                    result = replay(
+                        args.fixture,
+                        args.out,
+                        "differential",
+                        args.build_root,
+                        config,
+                        iq_capture=args.capture,
+                    )
                 report(args.out, False)
                 return {"pass": 0, "fail": 1, "inconclusive": 2}[result["verdict"]]
         elif args.command == "report":

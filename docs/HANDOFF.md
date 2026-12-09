@@ -1,8 +1,12 @@
 # Phase 0 and Phase 1 handoff
 
 Phase 2 block-coordinate evidence, CRC observations and multi-SYSINFO
-replay are documented in [BLOCK_EVIDENCE.md](BLOCK_EVIDENCE.md). The
-test counts below refer to Phase 1.
+replay are documented in [BLOCK_EVIDENCE.md](BLOCK_EVIDENCE.md). For Phase 3
+and the current IQ milestones, see [the roadmap](NEXT_STEPS.md) and
+[offline IQ commands and evidence](SYNTHETIC_IQ.md). The test counts below
+refer to Phase 1. The next open milestone is an approved plaintext SDR
+capture with a recorded sample rate and independently documented expected
+broadcast parameters.
 
 ## Current state
 

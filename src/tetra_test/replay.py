@@ -266,10 +266,6 @@ def golden_check(decoder, rows, fixture, block_check=None):
 
 def replay(path, output, mode, build_root, config, *, review=(), iq_capture=None):
     fixture, digest = load_fixture(path)
-    config = validate("config", config)
-    review = validate("review", list(review) if isinstance(review, tuple) else review)
-    if review and mode != "differential":
-        raise InputError("review evidence applies only to differential comparison")
     iq = None
     if iq_capture is not None:
         from .iq import recover
@@ -280,6 +276,60 @@ def replay(path, output, mode, build_root, config, *, review=(), iq_capture=None
             "bits": iq.bits,
             "bits_sha256": sha256(iq.bits.encode("ascii")),
         }
+    return _replay_fixture(
+        fixture, digest, output, mode, build_root, config, review=review, iq=iq
+    )
+
+
+def replay_lab_iq(
+    path,
+    output,
+    build_root,
+    config,
+    *,
+    sample_rate_hz,
+    max_bursts,
+    approved_plaintext,
+    fixture_id,
+):
+    from .iq import recover_lab
+
+    iq = recover_lab(
+        path,
+        sample_rate_hz=sample_rate_hz,
+        max_bursts=max_bursts,
+        approved_plaintext=approved_plaintext,
+    )
+    fixture = validate(
+        "fixture",
+        {
+            "schema_version": 1,
+            "fixture_id": fixture_id,
+            "format": "dl-continuous-type5",
+            "scope": "lab-plaintext",
+            "description": "Type 5 recovered from an approved offline laboratory IQ capture",
+            "bits": iq.bits,
+            "bit_length": len(iq.bits),
+            "bits_sha256": sha256(iq.bits.encode("ascii")),
+        },
+    )
+    return _replay_fixture(
+        fixture,
+        sha256(canonical(fixture)),
+        output,
+        "differential",
+        build_root,
+        config,
+        review=(),
+        iq=iq,
+    )
+
+
+def _replay_fixture(fixture, digest, output, mode, build_root, config, *, review, iq):
+    config = validate("config", config)
+    review = validate("review", list(review) if isinstance(review, tuple) else review)
+    if review and mode != "differential":
+        raise InputError("review evidence applies only to differential comparison")
     revision, dirty = application_version()
     pins = {name: pin["revision"] for name, pin in PINS.items()}
     versions = {
@@ -310,6 +360,8 @@ def replay(path, output, mode, build_root, config, *, review=(), iq_capture=None
     if iq is not None:
         identity["iq_evidence"] = iq.evidence
         versions["numpy"] = iq.numpy_version
+        if iq.scipy_version is not None:
+            versions["scipy"] = iq.scipy_version
     run_id = sha256(canonical(identity))
     executions, groups, checks, block_checks = [], [], [], []
     expected_sync = fixture.get("expected_sync")
@@ -372,7 +424,7 @@ def replay(path, output, mode, build_root, config, *, review=(), iq_capture=None
         item["category"] == "crc_disagreement" for item in block_evidence["comparisons"]
     )
     if (
-        (iq is not None and iq.evidence["mismatched_bits"] > 0)
+        (iq is not None and (iq.evidence["mismatched_bits"] or 0) > 0)
         or crc_disagreement
         or bsch_verdict == "fail"
         or any(check["verdict"] == "fail" for check in all_checks)
@@ -412,6 +464,12 @@ def replay(path, output, mode, build_root, config, *, review=(), iq_capture=None
         for name, data in (
             ("blocks.jsonl", block_data),
             ("bsch.jsonl", bsch_data),
+            (
+                "laboratory-type5.json",
+                canonical(fixture)
+                if iq is not None and fixture["scope"] == "lab-plaintext"
+                else None,
+            ),
         )
         if data is not None
     }

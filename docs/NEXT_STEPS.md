@@ -1,11 +1,21 @@
-# Phase 3 plan and follow-on work
+# Integration roadmap
 
 The first three integration gates below now have software fixture coverage.
 See [Phase 3 reference results](PHASE3_REFERENCE.md) for verification and
 the remaining equipment checkpoint.
-[The synthetic IQ gate](SYNTHETIC_IQ.md) now exercises the entire offline
-path from complex samples to the decoded fixtures. Acquisition without
-a reference window and resampling remain open.
+[Offline IQ evidence and commands](SYNTHETIC_IQ.md) cover the path from
+complex samples to independently checked decoder outputs.
+
+| Stage | Status | Acceptance evidence |
+| --- | --- | --- |
+| 0–3 | Verified on offline fixtures | Upstream audit and pins, deterministic Type 5 replay, per-block CRCs and Track B reference integration |
+| 4 | Verified on synthetic IQ | Windowed π/4-DQPSK path recovers exact golden Type 5 bits and both expected SYSINFO PDUs |
+| 5 | Verified on synthetic IQ | SYNC acquisition without a reference window, with training, boundary and BSCH CRC checks |
+| 6 | Verified on synthetic IQ | Fractional sample-rate conversion and exact recovered Type 5 bits at 96, 250 and 1,000 kS/s |
+| 7 | Software ready, SDR verification pending | Lab replay has synthetic end-to-end coverage. Close with an approved plaintext lab recording and independently recorded broadcast expectations. |
+| 8 | Pending | Reproduce the same approved capture and golden corpus on local WSL2 and Raspberry Pi 5. Compare normalized bits, CRCs and verdicts. |
+
+## Prior integration plan
 
 The current integration can identify continuous downlink SYNC bursts
 in an offline Type 5 hard-bit fixture, compare upstream CRC evidence at

@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tetra-test"
-version = "0.4.0"
+version = "0.5.0"
 description = "Offline TETRA conformance research for synthetic and approved laboratory fixtures"
 requires-python = ">=3.10"
 dependencies = ["jsonschema>=4.18,<5"]
 license = "AGPL-3.0-only"
 
 [project.optional-dependencies]
-iq = ["numpy>=1.26,<3"]
+iq = ["numpy>=1.26,<3", "scipy>=1.13,<2"]
 dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
 
 [project.scripts]

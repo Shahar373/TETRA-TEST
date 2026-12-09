@@ -12,7 +12,7 @@ Ubuntu x86-64 and ARM64 replay are covered by the CI matrix. WSL2 and
 Raspberry Pi 5 device execution are pending.
 
 ```sh
-git clone --branch phase-4-synthetic-iq --recurse-submodules https://github.com/Shahar373/TETRA-TEST.git
+git clone --branch phase-5-7-iq-acquisition --recurse-submodules https://github.com/Shahar373/TETRA-TEST.git
 cd TETRA-TEST
 
 sudo apt-get update
@@ -79,18 +79,24 @@ interpreter. Encrypted payloads are marked opaque. Run the native tools
 inside an isolated Linux user/network namespace or the lab's isolated runner.
 The upstream executables initialize localhost sockets during offline replay.
 
-## Synthetic IQ conformance
+## Offline IQ
 
-The optional `iq` extra supports offline generation and comparison of
-a bounded synthetic π/4-DQPSK capture. The decoder pipeline receives the
-recovered Type 5 bits and exports separate IQ and protocol evidence.
+The optional `iq` extra supports synthetic π/4-DQPSK conformance, blind
+SYNC acquisition, sample-rate conversion and approved offline laboratory
+replay. The decoder pipeline receives recovered Type 5 bits and exports
+separate IQ and protocol evidence.
 
 ```sh
-tetra-test iq synthesize tests/vectors/downlink-multi-sysinfo.json --out runs/iq
-tetra-test iq compare runs/iq --fixture tests/vectors/downlink-multi-sysinfo.json --out runs/iq-check
+tetra-test iq synthesize tests/vectors/downlink-blind-multi.json \
+  --blind --leading-symbols 383 --sample-rate-hz 250000 --out runs/iq
+tetra-test iq compare runs/iq --fixture tests/vectors/downlink-blind-multi.json --out runs/iq-check
+
+tetra-test iq lab-replay /path/to/approved.capture.cf32 --sample-rate-hz 250000 \
+  --approved-lab-plaintext --max-bursts 5 --out runs/lab
+tetra-test report runs/lab
 ```
 
-[IQ format, measured results and limits](docs/SYNTHETIC_IQ.md)
+[IQ format, measured results and limits](docs/SYNTHETIC_IQ.md) · [Roadmap](docs/NEXT_STEPS.md)
 
 ## Repository map
 
