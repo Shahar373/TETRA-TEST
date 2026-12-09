@@ -1,0 +1,6 @@
+[submodule "third_party/osmo-tetra"]
+	path = third_party/osmo-tetra
+	url = https://github.com/osmocom/osmo-tetra.git
+[submodule "third_party/tetra-kit"]
+	path = third_party/tetra-kit
+	url = https://github.com/sct-wavelab/tetra-kit.git

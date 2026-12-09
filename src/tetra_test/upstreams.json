@@ -1,0 +1,14 @@
+{
+  "osmo-tetra": {
+    "url": "https://github.com/osmocom/osmo-tetra",
+    "revision": "59fb603999ca1c0302366e07253fd65b2d1fe7ca",
+    "executable": "osmo/src/tetra-rx",
+    "source_dir": "osmo"
+  },
+  "tetra-kit": {
+    "url": "https://github.com/sct-wavelab/tetra-kit",
+    "revision": "7306a08c2dc753de636aaea8187e6ac5a3a99d02",
+    "executable": "kit/decoder/decoder",
+    "source_dir": "kit"
+  }
+}
