@@ -6,6 +6,7 @@
   downlink SYNC bursts.
 - Added coordinate-based differential pairing and multi-SYSINFO fixtures
   with acquisition gaps, CRC failures and a trailing partial burst.
+- Added expected per-burst CRC checks and a zero-SYSINFO rejection fixture.
 
 ## 0.1.0
 

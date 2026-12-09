@@ -308,6 +308,9 @@
           }
         }
       }
+    },
+    "block_checks": {
+      "$ref": "#/properties/golden_checks"
     }
   },
   "required": [

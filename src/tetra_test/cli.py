@@ -43,6 +43,10 @@ def report(path, as_json):
         print(
             f"{outcome['decoder']}  {outcome['status']}{detail}  |  Golden {check['verdict']}"
         )
+    for check in summary.get("block_checks", ()):
+        print(
+            f"{check['decoder']} block check {check['verdict']}  |  {check['detail']}"
+        )
     for item in summary["comparisons"]:
         print(f"{item['category']}  {item['detail']}")
     if evidence:

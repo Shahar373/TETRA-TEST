@@ -10,7 +10,7 @@ from pathlib import Path
 from . import __version__
 from .adapters.offline import PINS, Execution, find_executable, run_decoder
 from .analysis import compare_payloads, finding, payload_coordinate
-from .block_evidence import prepare_evidence
+from .block_evidence import block_golden_check, prepare_evidence
 from .core import (
     InputError,
     canonical,
@@ -172,7 +172,7 @@ def run_one(decoder, fixture, digest, run_id, revision, build_root, config):
     return execution, [record(fixture, digest, run_id, execution, 0, status=status)]
 
 
-def golden_check(decoder, rows, fixture):
+def golden_check(decoder, rows, fixture, block_check=None):
     expected = fixture.get("expected_bits")
     if (
         expected is not None
@@ -191,9 +191,27 @@ def golden_check(decoder, rows, fixture):
         for row in rows
     ):
         verdict, detail = "fail", "CRC, parser, or process failure"
+    elif fixture.get("expected_sysinfo") == []:
+        if any(row["bits"] is not None for row in rows):
+            verdict, detail = "fail", "Unexpected SYSINFO payload"
+        elif block_check and block_check["verdict"] == "pass":
+            verdict, detail = (
+                "pass",
+                "Zero SYSINFO payloads with the expected SYNC block evidence",
+            )
+        else:
+            verdict, detail = (
+                "inconclusive",
+                "Zero SYSINFO requires a passing SYNC block check",
+            )
     elif fixture.get("expected_sysinfo") is not None:
         payloads = [row for row in rows if row["parser_status"] == "parsed"]
-        if not payloads or any(payload_coordinate(row) is None for row in payloads):
+        if not payloads and block_check and block_check["verdict"] == "pass":
+            verdict, detail = (
+                "fail",
+                "Expected SYSINFO missing with verified SYNC block coverage",
+            )
+        elif not payloads or any(payload_coordinate(row) is None for row in payloads):
             verdict, detail = (
                 "inconclusive",
                 "Missing coordinate-bearing SYSINFO observations",
@@ -262,18 +280,39 @@ def replay(path, output, mode, build_root, config, *, review=()):
         "upstream_pins": pins,
     }
     run_id = sha256(canonical(identity))
-    executions, groups, checks = [], [], []
+    executions, groups, checks, block_checks = [], [], [], []
+    expected_sync = fixture.get("expected_sync")
     for decoder in DECODERS[mode]:
         execution, rows = run_one(
             decoder, fixture, digest, run_id, revision, build_root, config
         )
         groups.append(rows)
-        checks.append(golden_check(decoder, rows, fixture))
+        block_check = None
+        if expected_sync is not None:
+            block_check = block_golden_check(execution, expected_sync)
+            block_checks.append(block_check)
+        checks.append(golden_check(decoder, rows, fixture, block_check))
         executions.append(execution)
     block_data, block_evidence = prepare_evidence(
         executions, {"run_id": run_id, "fixture_sha256": digest}
     )
-    comparisons = compare_payloads(*groups) + review if mode == "differential" else []
+    comparisons = []
+    if mode == "differential":
+        if fixture.get("expected_sysinfo") == [] and all(
+            check["verdict"] == "pass" for check in checks
+        ):
+            comparisons = [
+                finding(
+                    "exact_agreement",
+                    None,
+                    (),
+                    "Both decoders reported zero SYSINFO payloads",
+                )
+            ]
+        else:
+            comparisons = compare_payloads(*groups)
+        comparisons.extend(review)
+    all_checks = checks + block_checks
     if mode == "differential":
         for check in checks:
             if check["verdict"] == "fail" and any(
@@ -300,11 +339,11 @@ def replay(path, output, mode, build_root, config, *, review=()):
     )
     if (
         crc_disagreement
-        or any(check["verdict"] == "fail" for check in checks)
+        or any(check["verdict"] == "fail" for check in all_checks)
         or any(item["category"] in bad_comparisons for item in comparisons)
     ):
         verdict = "fail"
-    elif all(check["verdict"] == "pass" for check in checks) and all(
+    elif all(check["verdict"] == "pass" for check in all_checks) and all(
         item["category"] in {"exact_agreement", "representation_difference"}
         for item in comparisons
     ):
@@ -324,6 +363,8 @@ def replay(path, output, mode, build_root, config, *, review=()):
     }
     if block_evidence is not None:
         summary["block_evidence"] = block_evidence
+    if block_checks:
+        summary["block_checks"] = block_checks
     save_run(Path(output), summary, rows, block_data)
     return summary
 

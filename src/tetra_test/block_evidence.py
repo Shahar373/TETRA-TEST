@@ -87,3 +87,36 @@ def verify_evidence(root, summary):
     if evidence["comparisons"] != expected:
         raise InputError("block comparisons differ from the recorded evidence")
     return evidence
+
+
+def block_golden_check(execution, expected_sync):
+    """Check the complete traced inventory against fixed fixture expectations."""
+    decoder = execution.decoder
+    result = {
+        "decoder": decoder,
+        "verdict": "inconclusive",
+        "detail": "No coordinate-bearing SYNC block observations",
+    }
+    if not execution.blocks:
+        return result
+    expected = {
+        (burst["burst_start_bit"], ordinal): burst[field]
+        for burst in expected_sync
+        if decoder in burst["observed_by"]
+        for ordinal, field in enumerate(("bsch_crc", "sch_hd_crc"), start=1)
+    }
+    actual = {coordinate(item): item["crc_status"] for item in execution.blocks}
+    for key in sorted(expected.keys() | actual.keys()):
+        target, observed = expected.get(key), actual.get(key)
+        if target != observed:
+            return {
+                "decoder": decoder,
+                "verdict": "fail",
+                "detail": f"SYNC offset {key[0]}, block {key[1]} expected "
+                f"{target or 'absent'}, observed {observed or 'absent'}",
+            }
+    return {
+        "decoder": decoder,
+        "verdict": "pass",
+        "detail": f"Expected coordinates and CRCs matched for {len(actual)} blocks",
+    }
