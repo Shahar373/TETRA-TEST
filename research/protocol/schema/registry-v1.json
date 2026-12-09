@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TETRA research field registry",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "pdus"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "pdus": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "layer",
+          "specification",
+          "clause",
+          "table",
+          "profile",
+          "directions",
+          "exact_bits",
+          "fields",
+          "release_reference"
+        ],
+        "properties": {
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "width",
+                "offset",
+                "order",
+                "type",
+                "present_if",
+                "status",
+                "enum",
+                "reserved",
+                "range",
+                "const",
+                "clause"
+              ],
+              "properties": {
+                "width": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "const": "remaining"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "from",
+                        "max"
+                      ],
+                      "properties": {
+                        "from": {
+                          "type": "string"
+                        },
+                        "max": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  ]
+                },
+                "offset": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "const": "cursor"
+                    }
+                  ]
+                },
+                "order": {
+                  "enum": [
+                    "msb",
+                    "lsb"
+                  ]
+                },
+                "type": {
+                  "enum": [
+                    "uint",
+                    "int",
+                    "enum",
+                    "bool",
+                    "bits"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "mandatory",
+                    "conditional",
+                    "optional"
+                  ]
+                },
+                "reserved_ranges": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "release_reference": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

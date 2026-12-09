@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proposed Track A/B normalized TETRA record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "fixture_id", "record_id", "decoder", "processing_stage", "direction", "mode", "bit_count", "bit_order", "layer", "frame_type", "logical_channel", "validation", "protection", "fields", "specification_references", "errors", "provenance"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "fixture_id": {"type": "string", "minLength": 1},
+    "record_id": {"type": "string", "minLength": 1},
+    "parent_record_id": {"type": ["string", "null"]},
+    "decoder": {"type": "object", "required": ["name", "revision"], "properties": {"name": {"type": "string"}, "revision": {"type": "string", "minLength": 1}}},
+    "processing_stage": {"enum": ["raw_modulation_bits", "burst_bits", "channel_type_5", "channel_type_4", "channel_type_3", "channel_type_2", "channel_type_1", "plaintext_pdu", "application"]},
+    "direction": {"enum": ["downlink", "uplink", "direct", "unknown"]},
+    "mode": {"enum": ["tmo_ca", "tmo_da", "dmo", "unknown"]},
+    "bit_count": {"type": "integer", "minimum": 0},
+    "bit_order": {"enum": ["stream_msb", "stream_lsb", "stream"]},
+    "raw_hex": {"type": "string", "pattern": "^(?:[0-9a-f]{2})*$"},
+    "layer": {"type": ["string", "null"]},
+    "frame_type": {"type": ["string", "null"]},
+    "logical_channel": {"type": ["string", "null"]},
+    "validation": {
+      "type": "object", "required": ["channel", "protocol"],
+      "properties": {
+        "channel": {"enum": ["pass", "fail", "ambiguous", "not_run", "not_applicable"]},
+        "protocol": {"enum": ["pass", "fail", "partial", "opaque", "not_run", "not_applicable"]}
+      }
+    },
+    "protection": {
+      "type": "object", "required": ["status", "evidence"],
+      "properties": {
+        "status": {"enum": ["unknown", "ciphertext", "plaintext_lab", "public_control"]},
+        "evidence": {"type": ["string", "null"]},
+        "scope": {"enum": ["air_interface", "end_to_end", "both", "unknown"]}
+      }
+    },
+    "fields": {"type": "array", "items": {"type": "object", "required": ["id", "offset", "width", "value"], "properties": {"id": {"type": "string"}, "offset": {"type": "integer", "minimum": 0}, "width": {"type": "integer", "minimum": 0}}}},
+    "specification_references": {"type": "array", "items": {"type": "string"}},
+    "errors": {"type": "array", "items": {"type": "object", "required": ["code"], "properties": {"code": {"type": "string"}, "offset": {"type": "integer", "minimum": 0}}}},
+    "provenance": {
+      "type": "object", "required": ["source_type", "fixture_sha256"],
+      "properties": {
+        "source_type": {"enum": ["independently_derived", "official_external", "approved_lab", "upstream_regression"]},
+        "fixture_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"protection": {"properties": {"status": {"enum": ["ciphertext", "unknown"]}}}}},
+      "then": {"properties": {"fields": {"maxItems": 0}}}
+    },
+    {
+      "if": {"properties": {"protection": {"properties": {"status": {"enum": ["plaintext_lab", "public_control"]}}}}},
+      "then": {"properties": {"protection": {"properties": {"evidence": {"type": "string", "minLength": 1}}}}}
+    },
+    {
+      "if": {"properties": {"processing_stage": {"enum": ["plaintext_pdu", "application"]}}},
+      "then": {"properties": {"protection": {"properties": {"status": {"enum": ["plaintext_lab", "public_control"]}}}}}
+    }
+  ]
+}

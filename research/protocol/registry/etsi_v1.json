@@ -1,0 +1,922 @@
+{
+  "schema_version": 1,
+  "pdus": [
+    {
+      "id": "SYNC",
+      "layer": "MAC",
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "21.4.4.2",
+      "table": "21.76",
+      "profile": "TMO V+D, baseline phase-modulation profile",
+      "exact_bits": 60,
+      "directions": [
+        "downlink"
+      ],
+      "fields": [
+        {
+          "id": "system_code",
+          "name": "System code",
+          "width": 4,
+          "offset": 0,
+          "order": "msb",
+          "type": "enum",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {
+            "0": "historical ETSI edition 1",
+            "1": "historical ETSI edition 1 with security",
+            "2": "historical V2",
+            "3": "V3"
+          },
+          "reserved": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "range": [
+            0,
+            3
+          ],
+          "const": null,
+          "clause": "21.4.4.2 Table 21.76"
+        },
+        {
+          "id": "colour_code",
+          "name": "Colour code",
+          "width": 6,
+          "offset": 4,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "21.4.4.2 Table 21.76"
+        },
+        {
+          "id": "timeslot_index",
+          "name": "Timeslot index",
+          "width": 2,
+          "offset": 10,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "21.4.4.2 Table 21.76"
+        },
+        {
+          "id": "frame_number",
+          "name": "Frame number",
+          "width": 5,
+          "offset": 12,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": [
+            1,
+            18
+          ],
+          "const": null,
+          "clause": "21.4.4.2 Table 21.76"
+        },
+        {
+          "id": "multiframe_number",
+          "name": "Multiframe number",
+          "width": 6,
+          "offset": 17,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": [
+            1,
+            60
+          ],
+          "const": null,
+          "clause": "21.4.4.2 Table 21.76"
+        },
+        {
+          "id": "sharing_mode",
+          "name": "Sharing mode",
+          "width": 2,
+          "offset": 23,
+          "order": "msb",
+          "type": "enum",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {
+            "0": "continuous",
+            "1": "carrier",
+            "2": "MCCH",
+            "3": "traffic carrier"
+          },
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "21.4.4.2 Table 21.76"
+        },
+        {
+          "id": "ts_reserved_frames",
+          "name": "Ts reserved frames",
+          "width": 3,
+          "offset": 25,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "21.4.4.2 Table 21.76"
+        },
+        {
+          "id": "u_plane_dtx",
+          "name": "U plane dtx",
+          "width": 1,
+          "offset": 28,
+          "order": "msb",
+          "type": "bool",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "21.4.4.2 Table 21.76"
+        },
+        {
+          "id": "frame_18_extension",
+          "name": "Frame 18 extension",
+          "width": 1,
+          "offset": 29,
+          "order": "msb",
+          "type": "bool",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "21.4.4.2 Table 21.76"
+        },
+        {
+          "id": "reserved",
+          "name": "Reserved",
+          "width": 1,
+          "offset": 30,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": 0,
+          "clause": "21.4.4.2 Table 21.76"
+        },
+        {
+          "id": "mle_sdu",
+          "name": "Mle sdu",
+          "width": 29,
+          "offset": 31,
+          "order": "msb",
+          "type": "bits",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "21.4.4.2 Table 21.76"
+        }
+      ],
+      "release_reference": "Release 2.2 catalogue, TR 100 392-17-6 V1.2.1 (EN 300 392-2 V3.8.1)"
+    },
+    {
+      "id": "D-MLE-SYNC",
+      "layer": "MLE",
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "18.4.2.1",
+      "table": "18.17",
+      "profile": "TMO V+D, baseline phase-modulation profile",
+      "exact_bits": 29,
+      "directions": [
+        "downlink"
+      ],
+      "fields": [
+        {
+          "id": "mcc",
+          "name": "Mcc",
+          "width": 10,
+          "offset": 0,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "18.4.2.1 Table 18.17"
+        },
+        {
+          "id": "mnc",
+          "name": "Mnc",
+          "width": 14,
+          "offset": 10,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "18.4.2.1 Table 18.17"
+        },
+        {
+          "id": "neighbour_cell_broadcast",
+          "name": "Neighbour cell broadcast",
+          "width": 2,
+          "offset": 24,
+          "order": "msb",
+          "type": "enum",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {
+            "0": "neither",
+            "1": "enquiry",
+            "2": "broadcast",
+            "3": "broadcast and enquiry"
+          },
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "18.5.16 Table 18.61"
+        },
+        {
+          "id": "cell_load_ca",
+          "name": "Cell load ca",
+          "width": 2,
+          "offset": 26,
+          "order": "msb",
+          "type": "enum",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {
+            "0": "unknown",
+            "1": "low",
+            "2": "medium",
+            "3": "high"
+          },
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "18.5.3b Table 18.35"
+        },
+        {
+          "id": "late_entry_supported",
+          "name": "Late entry supported",
+          "width": 1,
+          "offset": 28,
+          "order": "msb",
+          "type": "bool",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "18.5.8"
+        }
+      ],
+      "release_reference": "Release 2.2 catalogue, TR 100 392-17-6 V1.2.1 (EN 300 392-2 V3.8.1)"
+    },
+    {
+      "id": "BL-UDATA",
+      "layer": "LLC",
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "21.2.2.4",
+      "table": "21.1, 21.10",
+      "profile": "TMO V+D, baseline phase-modulation profile",
+      "exact_bits": null,
+      "directions": [
+        "downlink",
+        "uplink"
+      ],
+      "fields": [
+        {
+          "id": "llc_type",
+          "name": "Llc type",
+          "width": 4,
+          "offset": 0,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": 2,
+          "clause": "21.2.2.4 Table 21.1, 21.10"
+        },
+        {
+          "id": "tl_sdu",
+          "name": "Tl sdu",
+          "width": "remaining",
+          "offset": 4,
+          "order": "msb",
+          "type": "bits",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "21.2.2.4 Table 21.1, 21.10"
+        }
+      ],
+      "release_reference": "Release 2.2 catalogue, TR 100 392-17-6 V1.2.1 (EN 300 392-2 V3.8.1)"
+    },
+    {
+      "id": "D-STATUS",
+      "layer": "CMCE",
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.7.1.11",
+      "table": "14.14",
+      "profile": "TMO V+D, baseline phase-modulation profile",
+      "exact_bits": null,
+      "directions": [
+        "downlink"
+      ],
+      "fields": [
+        {
+          "id": "pdu_type",
+          "name": "Pdu type",
+          "width": 5,
+          "offset": 0,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": 8,
+          "clause": "14.8.28 Table 14.66"
+        },
+        {
+          "id": "calling_party_type",
+          "name": "Calling party type",
+          "width": 2,
+          "offset": 5,
+          "order": "msb",
+          "type": "enum",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {
+            "1": "SSI",
+            "2": "TSI"
+          },
+          "reserved": [
+            0,
+            3
+          ],
+          "range": [
+            1,
+            2
+          ],
+          "const": null,
+          "clause": "14.8.9"
+        },
+        {
+          "id": "calling_party_ssi",
+          "name": "Calling party ssi",
+          "width": 24,
+          "offset": 7,
+          "order": "msb",
+          "type": "uint",
+          "present_if": {
+            "field": "calling_party_type",
+            "in": [
+              1,
+              2
+            ]
+          },
+          "status": "conditional",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "14.8.11"
+        },
+        {
+          "id": "calling_party_extension",
+          "name": "Calling party extension",
+          "width": 24,
+          "offset": 31,
+          "order": "msb",
+          "type": "uint",
+          "present_if": {
+            "field": "calling_party_type",
+            "in": [
+              2
+            ]
+          },
+          "status": "conditional",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "14.8.10"
+        },
+        {
+          "id": "pre_coded_status",
+          "name": "Pre coded status",
+          "width": 16,
+          "offset": "cursor",
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {
+            "0": "emergency"
+          },
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "14.8.34",
+          "reserved_ranges": [
+            [
+              1,
+              31743
+            ]
+          ]
+        },
+        {
+          "id": "optional_elements_present",
+          "name": "Optional elements present",
+          "width": 1,
+          "offset": "cursor",
+          "order": "msb",
+          "type": "bool",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "E.1.1"
+        }
+      ],
+      "release_reference": "Release 2.2 catalogue, TR 100 392-17-6 V1.2.1 (EN 300 392-2 V3.8.1)"
+    },
+    {
+      "id": "D-SDS-DATA",
+      "layer": "CMCE",
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.7.1.10",
+      "table": "14.13",
+      "profile": "TMO V+D, baseline phase-modulation profile",
+      "exact_bits": null,
+      "directions": [
+        "downlink"
+      ],
+      "fields": [
+        {
+          "id": "pdu_type",
+          "name": "Pdu type",
+          "width": 5,
+          "offset": 0,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": 15,
+          "clause": "14.8.28 Table 14.66"
+        },
+        {
+          "id": "calling_party_type",
+          "name": "Calling party type",
+          "width": 2,
+          "offset": 5,
+          "order": "msb",
+          "type": "enum",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {
+            "1": "SSI",
+            "2": "TSI"
+          },
+          "reserved": [
+            0,
+            3
+          ],
+          "range": [
+            1,
+            2
+          ],
+          "const": null,
+          "clause": "14.8.9"
+        },
+        {
+          "id": "calling_party_ssi",
+          "name": "Calling party ssi",
+          "width": 24,
+          "offset": 7,
+          "order": "msb",
+          "type": "uint",
+          "present_if": {
+            "field": "calling_party_type",
+            "in": [
+              1,
+              2
+            ]
+          },
+          "status": "conditional",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "14.8.11"
+        },
+        {
+          "id": "calling_party_extension",
+          "name": "Calling party extension",
+          "width": 24,
+          "offset": 31,
+          "order": "msb",
+          "type": "uint",
+          "present_if": {
+            "field": "calling_party_type",
+            "in": [
+              2
+            ]
+          },
+          "status": "conditional",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "14.8.10"
+        },
+        {
+          "id": "short_data_type",
+          "name": "Short data type",
+          "width": 2,
+          "offset": "cursor",
+          "order": "msb",
+          "type": "enum",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {
+            "0": "type 1",
+            "1": "type 2",
+            "2": "type 3",
+            "3": "type 4"
+          },
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "14.8.38"
+        },
+        {
+          "id": "user_data_1",
+          "name": "User data 1",
+          "width": 16,
+          "offset": "cursor",
+          "order": "msb",
+          "type": "bits",
+          "present_if": {
+            "field": "short_data_type",
+            "in": [
+              0
+            ]
+          },
+          "status": "conditional",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "14.7.1.10 Table 14.13"
+        },
+        {
+          "id": "user_data_2",
+          "name": "User data 2",
+          "width": 32,
+          "offset": "cursor",
+          "order": "msb",
+          "type": "bits",
+          "present_if": {
+            "field": "short_data_type",
+            "in": [
+              1
+            ]
+          },
+          "status": "conditional",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "14.7.1.10 Table 14.13"
+        },
+        {
+          "id": "user_data_3",
+          "name": "User data 3",
+          "width": 64,
+          "offset": "cursor",
+          "order": "msb",
+          "type": "bits",
+          "present_if": {
+            "field": "short_data_type",
+            "in": [
+              2
+            ]
+          },
+          "status": "conditional",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "14.7.1.10 Table 14.13"
+        },
+        {
+          "id": "length_indicator",
+          "name": "Length indicator",
+          "width": 11,
+          "offset": "cursor",
+          "order": "msb",
+          "type": "uint",
+          "present_if": {
+            "field": "short_data_type",
+            "in": [
+              3
+            ]
+          },
+          "status": "conditional",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "14.8.24"
+        },
+        {
+          "id": "user_data_4",
+          "name": "User data 4",
+          "width": {
+            "from": "length_indicator",
+            "max": 2047
+          },
+          "offset": "cursor",
+          "order": "msb",
+          "type": "bits",
+          "present_if": {
+            "field": "short_data_type",
+            "in": [
+              3
+            ]
+          },
+          "status": "conditional",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "14.7.1.10 Table 14.13"
+        },
+        {
+          "id": "optional_elements_present",
+          "name": "Optional elements present",
+          "width": 1,
+          "offset": "cursor",
+          "order": "msb",
+          "type": "bool",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "E.1.1"
+        }
+      ],
+      "release_reference": "Release 2.2 catalogue, TR 100 392-17-6 V1.2.1 (EN 300 392-2 V3.8.1)"
+    },
+    {
+      "id": "SN-UNITDATA",
+      "layer": "SNDCP",
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "28.4.4.14",
+      "table": "28.43",
+      "profile": "TMO V+D, baseline phase-modulation profile",
+      "exact_bits": null,
+      "directions": [
+        "downlink",
+        "uplink"
+      ],
+      "fields": [
+        {
+          "id": "sn_pdu_type",
+          "name": "Sn pdu type",
+          "width": 4,
+          "offset": 0,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": 4,
+          "clause": "28.4.5.38"
+        },
+        {
+          "id": "nsapi",
+          "name": "Nsapi",
+          "width": 4,
+          "offset": 4,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [
+            0,
+            15
+          ],
+          "range": [
+            1,
+            14
+          ],
+          "const": null,
+          "clause": "28.4.5.22"
+        },
+        {
+          "id": "pcomp",
+          "name": "Pcomp",
+          "width": 4,
+          "offset": 8,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [
+            12,
+            13,
+            14,
+            15
+          ],
+          "range": [
+            0,
+            11
+          ],
+          "const": null,
+          "clause": "28.4.5.27"
+        },
+        {
+          "id": "dcomp",
+          "name": "Dcomp",
+          "width": 4,
+          "offset": 12,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "range": [
+            0,
+            4
+          ],
+          "const": null,
+          "clause": "28.4.5.9"
+        },
+        {
+          "id": "n_pdu",
+          "name": "N pdu",
+          "width": "remaining",
+          "offset": 16,
+          "order": "msb",
+          "type": "bits",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "28.4.4.14 Table 28.43"
+        }
+      ],
+      "release_reference": "Release 2.2 catalogue, TR 100 392-17-6 V1.2.1 (EN 300 392-2 V3.8.1)"
+    },
+    {
+      "id": "SDS-SIMPLE-TEXT",
+      "layer": "SDS",
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "29.5.2.3",
+      "table": "29.21, 29.27, 29.29",
+      "profile": "TMO V+D, baseline phase-modulation profile",
+      "exact_bits": null,
+      "directions": [
+        "downlink",
+        "uplink"
+      ],
+      "fields": [
+        {
+          "id": "protocol_id",
+          "name": "Protocol id",
+          "width": 8,
+          "offset": 0,
+          "order": "msb",
+          "type": "enum",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {
+            "2": "simple text",
+            "9": "simple immediate text"
+          },
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "29.4.3.9"
+        },
+        {
+          "id": "reserved",
+          "name": "Reserved",
+          "width": 1,
+          "offset": 8,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": 0,
+          "clause": "29.5.2.3 Table 29.21, 29.27, 29.29"
+        },
+        {
+          "id": "text_coding_scheme",
+          "name": "Text coding scheme",
+          "width": 7,
+          "offset": 9,
+          "order": "msb",
+          "type": "uint",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "29.5.4.1"
+        },
+        {
+          "id": "text",
+          "name": "Text",
+          "width": "remaining",
+          "offset": 16,
+          "order": "msb",
+          "type": "bits",
+          "present_if": null,
+          "status": "mandatory",
+          "enum": {},
+          "reserved": [],
+          "range": null,
+          "const": null,
+          "clause": "29.5.2.3 Table 29.21, 29.27, 29.29"
+        }
+      ],
+      "release_reference": "Release 2.2 catalogue, TR 100 392-17-6 V1.2.1 (EN 300 392-2 V3.8.1)"
+    }
+  ]
+}

@@ -1,0 +1,1214 @@
+{
+  "schema_version": 1,
+  "selection": "Latest published editions visible in the indexed delivery directories, selected historical editions, and one codec draft. Publication precision is yyyy-mm as printed. Archive order indicates edition history, not current regulatory applicability. Dependency extraction records identifiers, not every dependency revision.",
+  "documents": [
+    {
+      "identifier": "EN 300 392-1",
+      "version": "V1.6.1",
+      "publication_or_draft_date": "2020-04",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039201/01.06.01_60/en_30039201v010601p.pdf",
+      "sha256": "788722e566098957bea1a9a5096e9dae1eace1da9f5d38c530c80230e5b9b9cb",
+      "sections_reviewed_or_indexed": [
+        "§§4–7 network topology, interfaces, services"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300",
+        "TS 100",
+        "Recommendation ITU-T E.164",
+        "Recommendation ITU-T E.218",
+        "Recommendation ITU-T E.213",
+        "EN 300 392-2",
+        "EN 300 392-7",
+        "EN 300 392-10-22"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "1.2.1",
+        "1.3.1",
+        "1.4.1"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 392-2",
+      "version": "V3.8.1",
+      "publication_or_draft_date": "2016-08",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039202/03.08.01_60/en_30039202v030801p.pdf",
+      "sha256": "3f07b1e4ad73fabc16277a900006fc19844b3a882bbc2bc1d74d78f6156daf28",
+      "sections_reviewed_or_indexed": [
+        "§§4–9 radio and coding",
+        "§§11–23 service, CMCE, MM, MLE, LLC and MAC",
+        "§§28–29 SNDCP and SDS-TL",
+        "Annex E encoding",
+        "Annex T change requests"
+      ],
+      "normative_dependency_identifiers": [
+        "TS 100 900",
+        "TS 123 040",
+        "3GPP TS 23.040",
+        "ES 202 109",
+        "EN 300 113-1",
+        "ETS 300 125",
+        "EN 300 392-1",
+        "EN 300 392-5",
+        "EN 300 392-7",
+        "EN 300 392-9",
+        "ETS 300 392-12",
+        "EN 300 392-12-1",
+        "EN 300 392-12-3",
+        "ETS 300 392-12-7",
+        "EN 300 392-12-8",
+        "EN 300 392-12-10",
+        "EN 300 392-2",
+        "EN 300 392-12-16",
+        "EN 300 392-12-22",
+        "TS 100 392-15",
+        "TS 100 392-18-1",
+        "TS 100 392-18-2",
+        "EN 300 395-2",
+        "EN 300 396-3",
+        "EN 300 396-4",
+        "EN 300 396-5",
+        "EN 300 396-7",
+        "EN 300 396-10",
+        "Recommendation ITU-T V.42",
+        "Recommendation ITU-T X.25",
+        "RFC 1144",
+        "RFC 1661",
+        "RFC 1662",
+        "RFC 1977",
+        "RFC 1978",
+        "RFC 1994",
+        "RFC 2507",
+        "RFC 2508",
+        "RFC 2865",
+        "RFC 3232",
+        "RFC 1700",
+        "RFC 3344",
+        "RFC 3220",
+        "ISO/IEC 8859",
+        "ISO/IEC 10646",
+        "Recommendation ITU-T E.218",
+        "RFC 2474",
+        "RFC 2475",
+        "RFC 2597",
+        "RFC 3246",
+        "RFC 1456",
+        "TS 100 392-18-3",
+        "TS 100 392-18-4"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "2.1.1",
+        "2.3.2",
+        "2.4.2",
+        "2.5.2",
+        "3.2.1",
+        "3.4.1"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 392-2",
+      "version": "V2.3.2",
+      "publication_or_draft_date": "2001-03",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039202/02.03.02_60/en_30039202v020302p.pdf",
+      "sha256": "8fc13bfb3a6dbe937cf246eb88253c786dfc242f41909e569a6b5dfd25e8b8e2",
+      "sections_reviewed_or_indexed": [
+        "§§4–9 radio and coding",
+        "§§11–23 service, CMCE, MM, MLE, LLC and MAC",
+        "§§28–29 SNDCP and SDS-TL",
+        "Annex E encoding",
+        "Annex T change requests"
+      ],
+      "normative_dependency_identifiers": [
+        "ITU-T Recommendation X.25",
+        "ISO/IEC 3309",
+        "ISO/IEC 8348",
+        "ETS 300 113",
+        "ETS 300 392-1",
+        "ETS 300 125",
+        "EN 300 392-7",
+        "EN 300 392-9",
+        "ETS 300 392-12",
+        "ETS 300 396-5",
+        "ETS 300 392-12-1",
+        "ETS 300 392-12-3",
+        "RFC 1144",
+        "ITU-T Recommendation V.42",
+        "EN 300 392-2",
+        "EN 300 396-10",
+        "RFC 1661",
+        "RFC 1994",
+        "RFC 2138",
+        "RFC 1700",
+        "ISO/IEC 8859",
+        "ISO/IEC 10646-1",
+        "ETS 300 392-3-5",
+        "ETS 300 392-10-8",
+        "EN 300 392-11-8",
+        "EN 300 392-12-8",
+        "ETS 300 396-3",
+        "EN 300 396-4",
+        "ETS 300 396-6",
+        "EN 300 396-7",
+        "ETS 300 395-2",
+        "ETS 300 392-10-7",
+        "ETS 300 392-12-10",
+        "ETS 300 392-12-16",
+        "ETS 300 392-12-7",
+        "ETS 300 392-12-22",
+        "EN 300 392-5",
+        "RFC 2002",
+        "TS 100 392-15",
+        "ETR 300-5",
+        "RFC 2507",
+        "RFC 2508",
+        "RFC 1977",
+        "RFC 1978",
+        "RFC 1662"
+      ],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [
+        "Release 1.1"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "2.1.1"
+      ],
+      "newer_published_archive_editions": [
+        "2.4.2",
+        "2.5.2",
+        "3.2.1",
+        "3.4.1",
+        "3.8.1"
+      ],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 392-2",
+      "version": "V3.4.1",
+      "publication_or_draft_date": "2010-08",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039202/03.04.01_60/en_30039202v030401p.pdf",
+      "sha256": "d3c0fd7aee0cbd15a39b16a18b841cc0d5e5ecba71dc04afa1a7505cec6b1d27",
+      "sections_reviewed_or_indexed": [
+        "§§4–9 radio and coding",
+        "§§11–23 service, CMCE, MM, MLE, LLC and MAC",
+        "§§28–29 SNDCP and SDS-TL",
+        "Annex E encoding",
+        "Annex T change requests"
+      ],
+      "normative_dependency_identifiers": [
+        "TS 100 900",
+        "TS 123 040",
+        "3GPP TS 23.040",
+        "ES 202 109",
+        "EN 300 113-1",
+        "ETS 300 125",
+        "EN 300 392-1",
+        "EN 300 392-5",
+        "EN 300 392-7",
+        "EN 300 392-9",
+        "ETS 300 392-12",
+        "EN 300 392-12-1",
+        "EN 300 392-12-3",
+        "ETS 300 392-12-7",
+        "EN 300 392-12-8",
+        "EN 300 392-12-10",
+        "EN 300 392-12-16",
+        "EN 300 392-2",
+        "EN 300 392-12-22",
+        "TS 100 392-15",
+        "TS 100 392-18-1",
+        "TS 100 392-18-2",
+        "EN 300 395-2",
+        "EN 300 396-3",
+        "EN 300 396-4",
+        "EN 300 396-5",
+        "EN 300 396-7",
+        "EN 300 396-10",
+        "ITU-T Recommendation V.42",
+        "ITU-T Recommendation X.25",
+        "RFC 1144",
+        "RFC 1661",
+        "RFC 1662",
+        "RFC 1977",
+        "RFC 1978",
+        "RFC 1994",
+        "RFC 2507",
+        "RFC 2508",
+        "RFC 2865",
+        "RFC 3232",
+        "RFC 1700",
+        "RFC 3344",
+        "RFC 3220",
+        "ISO/IEC 8859",
+        "ISO/IEC 10646",
+        "ITU-T Recommendation E.218",
+        "RFC 2474",
+        "RFC 2475",
+        "RFC 2597",
+        "RFC 3246",
+        "RFC 1456",
+        "TS 100 392-18-3"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.1"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "2.1.1",
+        "2.3.2",
+        "2.4.2",
+        "2.5.2",
+        "3.2.1"
+      ],
+      "newer_published_archive_editions": [
+        "3.8.1"
+      ],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 392-7",
+      "version": "V3.5.1",
+      "publication_or_draft_date": "2019-07",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039207/03.05.01_60/en_30039207v030501p.pdf",
+      "sha256": "df47af9a642b6eba7d7d5cf5fb7aa3f961e9e03bb912316bd2d189ce47344e08",
+      "sections_reviewed_or_indexed": [
+        "§4 authentication and key management",
+        "§6 air-interface encryption",
+        "Annex A security elements"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 392-1",
+        "EN 300 392-2",
+        "ISO 7498-2",
+        "EN 300 812-3",
+        "EN 300 392-7",
+        "EN 300 396-6",
+        "EN 302 109",
+        "EN 300 392-12-22",
+        "EN 300 392-3-5",
+        "EN 300 396-1",
+        "ES 200 812-2",
+        "TS 101 053-1",
+        "TS 101 053-2",
+        "TS 101 053-3",
+        "TS 101 053-4",
+        "TS 101 052"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "2.1.1",
+        "2.2.1",
+        "2.3.1",
+        "3.1.1",
+        "3.2.1",
+        "3.3.1",
+        "3.4.1"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 395-1",
+      "version": "V1.2.1",
+      "publication_or_draft_date": "2005-01",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039501/01.02.01_60/en_30039501v010201p.pdf",
+      "sha256": "b9ac6eabc90b96c4fa21265ba879d44aea976f4fb2d1cd60b7c9de31fb1df201",
+      "sections_reviewed_or_indexed": [
+        "§§4–5 speech functions and reference points"
+      ],
+      "normative_dependency_identifiers": [
+        "TS 126 090",
+        "3GPP TS 26.090"
+      ],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [
+        "Release 1.3",
+        "Release 2.0",
+        "Release 2.1",
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 395-2",
+      "version": "V1.3.3",
+      "publication_or_draft_date": "2025-02",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039502/01.03.03_60/en_30039502v010303p.pdf",
+      "sha256": "ac716ca18082cc0fd2ee768a14f03deb48fa78a77e83751b1a6b319c7fc2106a",
+      "sections_reviewed_or_indexed": [
+        "§4 ACELP",
+        "§§5–6 speech channel coding",
+        "§8 bit-exact software",
+        "Annex E package contents"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 392-2",
+        "TS 126 073",
+        "3GPP TS 26.073",
+        "TS 126 074",
+        "3GPP TS 26.074",
+        "TS 126 090",
+        "3GPP TS 26.090"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [],
+      "release_mapping_note": "No exact edition match established in the downloaded release catalogues.",
+      "earlier_published_archive_editions": [
+        "1.3.1"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": [
+        {
+          "url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039502/01.03.03_60/en_30039502v010303p0.zip",
+          "sha256": "06fa7611fc92d46a2c0fb173aa3e007dc80a0c3f03b94eb8ed181c9b7e5f3034"
+        }
+      ]
+    },
+    {
+      "identifier": "EN 300 395-2",
+      "version": "V1.3.1",
+      "publication_or_draft_date": "2005-01",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039502/01.03.01_60/en_30039502v010301p.pdf",
+      "sha256": "f0d6ddef581b5611d60f9593feaabecf88c196fe46c7ee40c7218873efe94e9f",
+      "sections_reviewed_or_indexed": [
+        "§4 ACELP",
+        "§§5–6 speech channel coding",
+        "§8 bit-exact software",
+        "Annex E package contents"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 392-2",
+        "TS 126 073",
+        "3GPP TS 26.073",
+        "TS 126 074",
+        "3GPP TS 26.074",
+        "TS 126 090",
+        "3GPP TS 26.090"
+      ],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [
+        "Release 1.3",
+        "Release 2.0",
+        "Release 2.1",
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [
+        "1.3.3"
+      ],
+      "associated_downloads": [
+        {
+          "url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039502/01.03.01_60/en_30039502v010301p0.zip",
+          "sha256": "1fe18c4773c8ccb52ef23ca5b4a0b0841b38d54ddd5d9c7d86eb8b060f132f39"
+        }
+      ]
+    },
+    {
+      "identifier": "EN 300 395-2",
+      "version": "V1.3.2",
+      "publication_or_draft_date": "2024-10",
+      "status": "draft",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039502/01.03.02_20/en_30039502v010302a.pdf",
+      "sha256": "cf7b7c028eba8a435e4ff14fd70b092344b999680773e5cfb69169e2931cabc5",
+      "sections_reviewed_or_indexed": [
+        "§4 ACELP",
+        "§§5–6 speech channel coding",
+        "§8 bit-exact software",
+        "Annex E package contents"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 392-2",
+        "TS 126 073",
+        "3GPP TS 26.073",
+        "TS 126 074",
+        "3GPP TS 26.074",
+        "TS 126 090",
+        "3GPP TS 26.090"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [],
+      "release_mapping_note": "No exact edition match established in the downloaded release catalogues.",
+      "earlier_published_archive_editions": [
+        "1.3.1"
+      ],
+      "newer_published_archive_editions": [
+        "1.3.3"
+      ],
+      "associated_downloads": [
+        {
+          "url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039502/01.03.02_20/en_30039502v010302a0.zip",
+          "sha256": null
+        }
+      ]
+    },
+    {
+      "identifier": "EN 300 395-3",
+      "version": "V1.2.1",
+      "publication_or_draft_date": "2005-01",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039503/01.02.01_60/en_30039503v010201p.pdf",
+      "sha256": "2ed460a1f55e79e898921e6c1197d1027049d2680b4c43b3d4e00150bb285ca8",
+      "sections_reviewed_or_indexed": [
+        "§§4–5 test mode and reference points"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 395-2",
+        "EN 300 392-7"
+      ],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [
+        "Release 1.3",
+        "Release 2.0",
+        "Release 2.1",
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 395-4",
+      "version": "V1.3.1",
+      "publication_or_draft_date": "2005-06",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039504/01.03.01_60/en_30039504v010301p.pdf",
+      "sha256": "55898d7d4f242d1e3dad1dd376ae44d34e1ad33cf9cebd782760920b7e0faf04",
+      "sections_reviewed_or_indexed": [
+        "§7.3 loopback",
+        "Annex B normative files",
+        "Annex C informative files"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 394-1",
+        "EN 300 395-2",
+        "EN 300 395-3"
+      ],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [
+        "Release 1.3",
+        "Release 2.0",
+        "Release 2.1",
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": [
+        {
+          "url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039504/01.03.01_60/en_30039504v010301p0.zip",
+          "sha256": "f88acd1c2ed5c2edc1248207389638948efd2c90e007f2a2748b0f656f529c97"
+        }
+      ]
+    },
+    {
+      "identifier": "EN 300 396-1",
+      "version": "V1.2.1",
+      "publication_or_draft_date": "2011-12",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039601/01.02.01_60/en_30039601v010201p.pdf",
+      "sha256": "5e76b06c86274fa9e2af5dc789ceb8350531a4966dcc0cdf7768eb1c3ed50bbe",
+      "sections_reviewed_or_indexed": [
+        "§1 scope, §2 references and role-specific procedures"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 392-2",
+        "EN 300 396-2",
+        "EN 300 396-3",
+        "EN 300 396-4",
+        "EN 300 396-1",
+        "EN 300 396-5",
+        "EN 300 396-6",
+        "EN 300 395-2",
+        "ITU-T Recommendation E.218"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.1",
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 396-2",
+      "version": "V1.4.1",
+      "publication_or_draft_date": "2011-12",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039602/01.04.01_60/en_30039602v010401p.pdf",
+      "sha256": "698dfeead2544f934e2cd5dffaef58de581d7e9e52dfb07494580bd14920f3b9",
+      "sections_reviewed_or_indexed": [
+        "§1 scope, §2 references and role-specific procedures"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 113-1",
+        "EN 300 392-2",
+        "EN 300 396-3",
+        "EN 300 396-5",
+        "EN 300 395-2",
+        "EN 300 396-2",
+        "TS 100 392-15"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.1",
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "1.2.1",
+        "1.3.1"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 396-3",
+      "version": "V1.4.1",
+      "publication_or_draft_date": "2011-12",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039603/01.04.01_60/en_30039603v010401p.pdf",
+      "sha256": "2d2f5ee5675dcdb61dbbca2cae78f9c9c6d0074c844934ad0afec54acc9c5119",
+      "sections_reviewed_or_indexed": [
+        "§1 scope, §2 references and role-specific procedures"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 396-1",
+        "EN 300 396-2",
+        "EN 300 392-2",
+        "EN 300 396-4",
+        "EN 300 396-5",
+        "EN 300 396-6",
+        "EN 300 392-1",
+        "ETS 300 396-3",
+        "EN 300 396-3"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.1",
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "1.2.1",
+        "1.3.1"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 396-4",
+      "version": "V1.4.1",
+      "publication_or_draft_date": "2011-12",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039604/01.04.01_60/en_30039604v010401p.pdf",
+      "sha256": "900f44219b7a0dcf4c26baacacd916b113c33f33e1c0f0c72e59ee481b9a2c0d",
+      "sections_reviewed_or_indexed": [
+        "§1 scope, §2 references and role-specific procedures"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 396-1",
+        "EN 300 396-2",
+        "EN 300 396-3",
+        "EN 300 392-2",
+        "EN 300 396-5",
+        "EN 300 396-4",
+        "EN 300 396-6"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.1",
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "1.2.1",
+        "1.3.1"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 396-5",
+      "version": "V1.3.1",
+      "publication_or_draft_date": "2011-12",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039605/01.03.01_60/en_30039605v010301p.pdf",
+      "sha256": "9fc4c4589f9e46ab5dc71d00a797eb23133160c464c3627c191da356a2bc1741",
+      "sections_reviewed_or_indexed": [
+        "§1 scope, §2 references and role-specific procedures"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 396-1",
+        "EN 300 396-2",
+        "EN 300 396-3",
+        "EN 300 396-4",
+        "EN 300 392-2",
+        "EN 300 396-5",
+        "EN 300 396-6"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.1",
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "1.2.1"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 396-6",
+      "version": "V1.6.1",
+      "publication_or_draft_date": "2016-11",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039606/01.06.01_60/en_30039606v010601p.pdf",
+      "sha256": "8f7cda02a8010d9adc65384b61b05330083d2af7a69b940c70be2558cfce7f12",
+      "sections_reviewed_or_indexed": [
+        "§1 scope, §2 references and role-specific procedures"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 392-2",
+        "ISO 7498-2",
+        "EN 300 396-2",
+        "EN 300 392-7",
+        "EN 300 396-3",
+        "TS 100 392-15",
+        "EN 302 109",
+        "EN 300 396-5",
+        "EN 300 396-4",
+        "TS 101 053-1",
+        "EN 300 396-6",
+        "TS 101 053-2",
+        "TS 101 053-3",
+        "TS 101 053-4",
+        "TS 101 052"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "1.2.1",
+        "1.3.1",
+        "1.4.1",
+        "1.5.1"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 396-7",
+      "version": "V1.2.1",
+      "publication_or_draft_date": "2000-12",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039607/01.02.01_60/en_30039607v010201p.pdf",
+      "sha256": "9ca5703ccf30db825b09c59daa03249650863f4c3efe98eb717ca891f5345aaa",
+      "sections_reviewed_or_indexed": [
+        "§1 scope, §2 references and role-specific procedures"
+      ],
+      "normative_dependency_identifiers": [
+        "ETS 300 396-1",
+        "ETS 300 396-2",
+        "ETS 300 396-3",
+        "EN 300 396-4",
+        "ETS 300 396-5",
+        "ETS 300 396-6",
+        "EN 300 396-7",
+        "EN 300 392-2"
+      ],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [
+        "Release 1.1",
+        "Release 1.2",
+        "Release 1.3"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 396-10",
+      "version": "V1.1.2",
+      "publication_or_draft_date": "2002-08",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039610/01.01.02_60/en_30039610v010102p.pdf",
+      "sha256": "60a076565a89935e663def1e8a5b19917929a5856e5409f2c9414a2a5889ef27",
+      "sections_reviewed_or_indexed": [
+        "§1 scope, §2 references and role-specific procedures"
+      ],
+      "normative_dependency_identifiers": [
+        "ETS 300 396-1",
+        "EN 300 396-2",
+        "ETS 300 396-3",
+        "EN 300 396-4",
+        "ETS 300 396-5",
+        "ETS 300 396-6",
+        "EN 300 396-7",
+        "EN 300 392-2"
+      ],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [
+        "Release 1.2",
+        "Release 1.3"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 394-1",
+      "version": "V3.3.1",
+      "publication_or_draft_date": "2015-04",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039401/03.03.01_60/en_30039401v030301p.pdf",
+      "sha256": "2d9c327e5ccf1476335e1b7a4f58a0ca7afc93911c30e8aad5ed7dc9ccf3276a",
+      "sections_reviewed_or_indexed": [
+        "§1 scope",
+        "§§8–10 radio test procedures",
+        "Annex F DMO"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 392-2",
+        "TS 100 392-2",
+        "Recommendation ITU-T O.153",
+        "EN 300 113-1",
+        "Recommendation ITU-T V.1",
+        "ISO 2110",
+        "EN 300 395-4",
+        "EN 300 396-2",
+        "EN 300 392-1",
+        "EN 300 392-7",
+        "EN 300 394-1",
+        "ETS 300 392-11-22",
+        "EN 300 392-12-22",
+        "EN 300 395-2"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [],
+      "release_mapping_note": "No exact edition match established in the downloaded release catalogues.",
+      "earlier_published_archive_editions": [
+        "2.1.2",
+        "2.3.1",
+        "2.4.1",
+        "3.1.1",
+        "3.2.1"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 300 392-9",
+      "version": "V1.7.1",
+      "publication_or_draft_date": "2020-04",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/300300_300399/30039209/01.07.01_60/en_30039209v010701p.pdf",
+      "sha256": "cad45938bcdf2fa4e8063d4aa9e7d7c06c45f729d3c55dc033e00c27af9f2e06",
+      "sections_reviewed_or_indexed": [
+        "§1 scope, §4 general requirements"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300",
+        "TS 100",
+        "EN 300 392-1",
+        "EN 300 392-2",
+        "EN 300 392-3-9",
+        "EN 300 392-7",
+        "EN 300 392-10-6",
+        "ETS 300 392-11",
+        "ETS 300 392-12",
+        "ISO/IEC 11571",
+        "EN 300 392-9",
+        "Recommendation ITU-T I.130",
+        "Recommendation ITU-T E.164",
+        "Recommendation ITU-T X.121",
+        "ETS 300 392-12-7",
+        "ISO/IEC 10646",
+        "TS 100 392-18-3",
+        "EN 300 392-3-10",
+        "EN 300 392-3-11"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "1.1.1",
+        "1.2.1",
+        "1.3.1",
+        "1.3.2",
+        "1.4.1",
+        "1.5.1"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "TR 100 392-17-1",
+      "version": "V1.1.3",
+      "publication_or_draft_date": "2005-02",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_tr/100300_100399/1003921701/01.01.03_60/tr_1003921701v010103p.pdf",
+      "sha256": "83d66dff919d55ebc3e7162c62c0b1e69051c74640773c696cb0878a42769d42",
+      "sections_reviewed_or_indexed": [
+        "§4 onward release component inventory"
+      ],
+      "normative_dependency_identifiers": [],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [
+        "Release 1.1"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "1.1.2"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "TR 100 392-17-2",
+      "version": "V1.1.1",
+      "publication_or_draft_date": "2004-06",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_tr/100300_100399/1003921702/01.01.01_60/tr_1003921702v010101p.pdf",
+      "sha256": "aedebd3a5759aa3b587c569192976cdb099e86a400bb9dd16636335a860211e2",
+      "sections_reviewed_or_indexed": [
+        "§4 onward release component inventory"
+      ],
+      "normative_dependency_identifiers": [],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [
+        "Release 1.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "TR 100 392-17-3",
+      "version": "V1.2.1",
+      "publication_or_draft_date": "2006-06",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_tr/100300_100399/1003921703/01.02.01_60/tr_1003921703v010201p.pdf",
+      "sha256": "79de98a2bff4404d839b5bd242a35e29f670dfc7526ae20939d213cf7a61151c",
+      "sections_reviewed_or_indexed": [
+        "§4 onward release component inventory"
+      ],
+      "normative_dependency_identifiers": [],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [
+        "Release 1.3"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "1.1.1"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "TR 100 392-17-4",
+      "version": "V1.1.1",
+      "publication_or_draft_date": "2008-05",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_tr/100300_100399/1003921704/01.01.01_60/tr_1003921704v010101p.pdf",
+      "sha256": "7262d528d70e7abb8005c60a917c244e162d07d6af14f988abc5fda8df23751f",
+      "sections_reviewed_or_indexed": [
+        "§4 onward release component inventory"
+      ],
+      "normative_dependency_identifiers": [
+        "TR 100 392-17-4"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.0"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "TR 100 392-17-5",
+      "version": "V1.1.1",
+      "publication_or_draft_date": "2011-11",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_tr/100300_100399/1003921705/01.01.01_60/tr_1003921705v010101p.pdf",
+      "sha256": "a4d415546b8045ec6678b0366a3cd1e650ca8c02f2ce5d1944fb30d6de08abe4",
+      "sections_reviewed_or_indexed": [
+        "§4 onward release component inventory"
+      ],
+      "normative_dependency_identifiers": [],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.1"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "TR 100 392-17-6",
+      "version": "V1.2.1",
+      "publication_or_draft_date": "2022-05",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_tr/100300_100399/1003921706/01.02.01_60/tr_1003921706v010201p.pdf",
+      "sha256": "80bd593553e0af9beb3454952ce350368f16468c6ef2b1d343ff3666d2ec7ee0",
+      "sections_reviewed_or_indexed": [
+        "§4 onward release component inventory"
+      ],
+      "normative_dependency_identifiers": [],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "1.1.1"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "ES 202 109",
+      "version": "V1.1.1",
+      "publication_or_draft_date": "2003-01",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_es/202100_202199/202109/01.01.01_60/es_202109v010101p.pdf",
+      "sha256": "7450fbed4ecb5b08a40f45b68e2230e42637912540ff42df02a4f08f234652da",
+      "sections_reviewed_or_indexed": [
+        "§1 scope, §§4–5 end-to-end encryption synchronization"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 392-2",
+        "ISO 7498-2",
+        "ETS 300 395-1"
+      ],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [
+        "Release 1.2",
+        "Release 1.3",
+        "Release 2.0",
+        "Release 2.1",
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "TS 100 394-1",
+      "version": "V4.1.1",
+      "publication_or_draft_date": "2021-03",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_ts/100300_100399/10039401/04.01.01_60/ts_10039401v040101p.pdf",
+      "sha256": "aba843919fc434dae2c4137074f9fec17a8526d78803c70a4e8b8d0253f5f7d2",
+      "sections_reviewed_or_indexed": [
+        "§1 scope, §§8–10, Annex F"
+      ],
+      "normative_dependency_identifiers": [
+        "EN 300 392-2",
+        "TS 100 392-2",
+        "Recommendation ITU-T O.153",
+        "EN 300 113-1",
+        "Recommendation ITU-T V.1",
+        "ISO 2110",
+        "EN 300 395-4",
+        "EN 300 396-2",
+        "EN 300 392-1",
+        "TS 100 394-1",
+        "EN 300 392-7",
+        "ETS 300 392-11-22",
+        "EN 300 392-12-22",
+        "EN 300 395-2"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [
+        "2.1.1",
+        "2.2.1",
+        "2.3.1"
+      ],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "EN 303 758",
+      "version": "V1.1.1",
+      "publication_or_draft_date": "2021-07",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_en/303700_303799/303758/01.01.01_60/en_303758v010101p.pdf",
+      "sha256": "5e5088d8bc718eff41615c151dacb8b28bfb5b9ed7c884150735c01b4a2d26b7",
+      "sections_reviewed_or_indexed": [
+        "§1 scope, §§4–5 and normative test methods"
+      ],
+      "normative_dependency_identifiers": [
+        "Recommendation ITU-T O.153",
+        "EN 303 758",
+        "EN 300 392-2"
+      ],
+      "dependency_source": "§2.1 identifiers",
+      "release_catalog_matches": [
+        "Release 2.2"
+      ],
+      "release_mapping_note": null,
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "ETS 300 394-2-1",
+      "version": "edition 1",
+      "publication_or_draft_date": "1998-02",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_i_ets/300300_300399/3003940201/01_60/ets_3003940201e01p.pdf",
+      "sha256": "066bd6c416760b631fbe843430a6c8e7f7f02d6b22110bde6a20c0fcdddb0f98",
+      "sections_reviewed_or_indexed": [
+        "§§1–2 scope and references, ATS or test purpose as applicable"
+      ],
+      "normative_dependency_identifiers": [
+        "ETS 300 392-1",
+        "ETS 300 392-2",
+        "ETS 300 392-7",
+        "ISO/IEC 9646-1",
+        "ISO/IEC 9646-2",
+        "ETS 300 406",
+        "ETS 300 394-2-1"
+      ],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [],
+      "release_mapping_note": "No exact edition match established in the downloaded release catalogues.",
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "ETS 300 394-2-2",
+      "version": "edition 1",
+      "publication_or_draft_date": "1998-02",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_i_ets/300300_300399/3003940202/01_60/ets_3003940202e01p.pdf",
+      "sha256": "61a50f7174bfadb3056bf8d9e804095d687c04696186a76bebdc89837f8cac21",
+      "sections_reviewed_or_indexed": [
+        "§§1–2 scope and references, ATS or test purpose as applicable"
+      ],
+      "normative_dependency_identifiers": [
+        "ETS 300 394-2-1",
+        "ETS 300 392-2",
+        "ISO/IEC 9646-1",
+        "ISO/IEC 9646-2",
+        "ISO/IEC 9646-3",
+        "ISO/IEC 9646-5",
+        "ISO/IEC 9646-6",
+        "ETS 300 406",
+        "ETS 300 394-2-2"
+      ],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [],
+      "release_mapping_note": "No exact edition match established in the downloaded release catalogues.",
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "ETS 300 394-2-3",
+      "version": "edition 1",
+      "publication_or_draft_date": "1998-02",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_i_ets/300300_300399/3003940203/01_60/ets_3003940203e01p.pdf",
+      "sha256": "f9548773789a4f1d3b237e88514bd779e61abac49b73b8ac0a57f4045669ef8b",
+      "sections_reviewed_or_indexed": [
+        "§§1–2 scope and references, ATS or test purpose as applicable"
+      ],
+      "normative_dependency_identifiers": [
+        "ETS 300 394-2-1",
+        "ETS 300 392-2",
+        "ISO/IEC 9646-1",
+        "ISO/IEC 9646-2",
+        "ISO/IEC 9646-3",
+        "ISO/IEC 9646-5",
+        "ISO/IEC 9646-6",
+        "ETS 300 406",
+        "ETS 300 394-2-3"
+      ],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [],
+      "release_mapping_note": "No exact edition match established in the downloaded release catalogues.",
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    },
+    {
+      "identifier": "ETS 300 394-2-4",
+      "version": "edition 1",
+      "publication_or_draft_date": "1998-02",
+      "status": "published",
+      "official_download_url": "https://www.etsi.org/deliver/etsi_i_ets/300300_300399/3003940204/01_60/ets_3003940204e01p.pdf",
+      "sha256": "26bc79bb2a282dcab44e9b5980399524c4279155eb1fa89993860f8e9f1e7064",
+      "sections_reviewed_or_indexed": [
+        "§§1–2 scope and references, ATS or test purpose as applicable"
+      ],
+      "normative_dependency_identifiers": [
+        "ETS 300 394-2-1",
+        "ETS 300 392-2",
+        "ISO/IEC 9646-1",
+        "ISO/IEC 9646-2",
+        "ISO/IEC 9646-3",
+        "ISO/IEC 9646-5",
+        "ISO/IEC 9646-6",
+        "ETS 300 406",
+        "ETS 300 394-2-4"
+      ],
+      "dependency_source": "§2 references when available",
+      "release_catalog_matches": [],
+      "release_mapping_note": "No exact edition match established in the downloaded release catalogues.",
+      "earlier_published_archive_editions": [],
+      "newer_published_archive_editions": [],
+      "associated_downloads": []
+    }
+  ]
+}

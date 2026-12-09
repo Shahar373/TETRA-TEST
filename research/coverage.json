@@ -1,0 +1,399 @@
+{
+  "components": [
+    {
+      "component": "network architecture and releases",
+      "evidence": "Stack, service access points and release catalogues.",
+      "field_definitions": "not_applicable",
+      "independently_derived_tests": "not_applicable",
+      "official_conformance": "not_applicable",
+      "reference_implementation": "not_applicable",
+      "specification": "EN 300 392-1 V1.6.1 and TR 100 392-17 family",
+      "specification_review": "reviewed",
+      "status": "documented",
+      "unit_tests": "not_applicable",
+      "upstream_comparison": "not_applicable"
+    },
+    {
+      "component": "RF timing, modulation and bursts",
+      "evidence": "Input begins at normalized fixture bits.",
+      "field_definitions": "not_applicable",
+      "independently_derived_tests": "not_run",
+      "official_conformance": "not_run",
+      "reference_implementation": "unavailable",
+      "specification": "EN 300 392-2 V3.8.1 §§4–7, 9",
+      "specification_review": "reviewed",
+      "status": "unsupported",
+      "unit_tests": "none",
+      "upstream_comparison": "source_review"
+    },
+    {
+      "component": "BSCH lower MAC",
+      "evidence": "Four expected type-1 and CRC outcomes on each implementation.",
+      "field_definitions": "verified",
+      "independently_derived_tests": "passed",
+      "official_conformance": "not_run",
+      "reference_implementation": "available",
+      "specification": "EN 300 392-2 V3.8.1 §§8.2–8.3.1.2",
+      "specification_review": "reviewed",
+      "status": "verified_subset",
+      "unit_tests": "passed",
+      "upstream_comparison": "passed"
+    },
+    {
+      "component": "Other phase-modulated logical channels",
+      "evidence": "AACH, BNCH, SCH and TCH routing are documented.",
+      "field_definitions": "partial",
+      "independently_derived_tests": "not_run",
+      "official_conformance": "not_run",
+      "reference_implementation": "unavailable",
+      "specification": "EN 300 392-2 V3.8.1 §§8–9",
+      "specification_review": "reviewed",
+      "status": "unsupported",
+      "unit_tests": "none",
+      "upstream_comparison": "source_review"
+    },
+    {
+      "component": "Bit reader and registry",
+      "evidence": "Explicit packing/order and schema layout validation.",
+      "field_definitions": "verified",
+      "independently_derived_tests": "passed",
+      "official_conformance": "not_applicable",
+      "reference_implementation": "available",
+      "specification": "EN 300 392-2 V3.8.1 Annex E",
+      "specification_review": "reviewed",
+      "status": "verified_subset",
+      "unit_tests": "passed",
+      "upstream_comparison": "not_applicable"
+    },
+    {
+      "component": "SYNC and D-MLE-SYNC",
+      "evidence": "Broadcast layout and nested MLE.",
+      "field_definitions": "verified",
+      "independently_derived_tests": "passed",
+      "official_conformance": "not_run",
+      "reference_implementation": "available",
+      "specification": "EN 300 392-2 V3.8.1 §§21.4.4.2, 18.4.2.1",
+      "specification_review": "reviewed",
+      "status": "verified_subset",
+      "unit_tests": "passed",
+      "upstream_comparison": "source_review"
+    },
+    {
+      "component": "MAC resources and link reassembly",
+      "evidence": "Broadcast and resource families documented.",
+      "field_definitions": "partial",
+      "independently_derived_tests": "not_run",
+      "official_conformance": "not_run",
+      "reference_implementation": "unavailable",
+      "specification": "EN 300 392-2 V3.8.1 §§21.4, 23",
+      "specification_review": "reviewed",
+      "status": "unsupported",
+      "unit_tests": "none",
+      "upstream_comparison": "source_review"
+    },
+    {
+      "component": "BL-UDATA without FCS",
+      "evidence": "Exact fields plus opaque TL-SDU.",
+      "field_definitions": "verified",
+      "independently_derived_tests": "passed",
+      "official_conformance": "not_run",
+      "reference_implementation": "available",
+      "specification": "EN 300 392-2 V3.8.1 §21.2.2.4",
+      "specification_review": "reviewed",
+      "status": "verified_subset",
+      "unit_tests": "passed",
+      "upstream_comparison": "source_review"
+    },
+    {
+      "component": "Other LLC and procedures",
+      "evidence": "Basic and advanced link behaviour catalogued.",
+      "field_definitions": "partial",
+      "independently_derived_tests": "not_run",
+      "official_conformance": "not_run",
+      "reference_implementation": "unavailable",
+      "specification": "EN 300 392-2 V3.8.1 §§21.2, 22",
+      "specification_review": "reviewed",
+      "status": "unsupported",
+      "unit_tests": "none",
+      "upstream_comparison": "source_review"
+    },
+    {
+      "component": "Call control, MM and supplementary services",
+      "evidence": "Family and state-transition catalogue.",
+      "field_definitions": "partial",
+      "independently_derived_tests": "not_run",
+      "official_conformance": "not_run",
+      "reference_implementation": "unavailable",
+      "specification": "EN 300 392-2 V3.8.1 §§11–12, 14–16; EN 300 392-9 V1.7.1",
+      "specification_review": "reviewed",
+      "status": "unsupported",
+      "unit_tests": "none",
+      "upstream_comparison": "source_review"
+    },
+    {
+      "component": "D-STATUS and D-SDS-DATA",
+      "evidence": "CPTI and SDTI branches, optional wire envelope and length checks.",
+      "field_definitions": "verified",
+      "independently_derived_tests": "passed",
+      "official_conformance": "not_run",
+      "reference_implementation": "available",
+      "specification": "EN 300 392-2 V3.8.1 §§14.7.1.10–11, Annex E",
+      "specification_review": "reviewed",
+      "status": "verified_subset",
+      "unit_tests": "passed",
+      "upstream_comparison": "source_review"
+    },
+    {
+      "component": "SDS simple text",
+      "evidence": "PID 2/9 with ISO-8859 scheme 1–13 mapping; English and Hebrew vectors.",
+      "field_definitions": "verified",
+      "independently_derived_tests": "passed",
+      "official_conformance": "not_run",
+      "reference_implementation": "available",
+      "specification": "EN 300 392-2 V3.8.1 §§29.4.3.9, 29.5.2, 29.5.4.1",
+      "specification_review": "reviewed",
+      "status": "verified_subset",
+      "unit_tests": "passed",
+      "upstream_comparison": "source_review"
+    },
+    {
+      "component": "SDS-TL transport and other encodings",
+      "evidence": "PID classified and payload preserved.",
+      "field_definitions": "partial",
+      "independently_derived_tests": "not_run",
+      "official_conformance": "not_run",
+      "reference_implementation": "unavailable",
+      "specification": "EN 300 392-2 V3.8.1 §§29.3–29.5",
+      "specification_review": "reviewed",
+      "status": "unsupported",
+      "unit_tests": "none",
+      "upstream_comparison": "source_review"
+    },
+    {
+      "component": "SN-UNITDATA",
+      "evidence": "Header only, with opaque N-PDU.",
+      "field_definitions": "verified",
+      "independently_derived_tests": "passed",
+      "official_conformance": "not_run",
+      "reference_implementation": "available",
+      "specification": "EN 300 392-2 V3.8.1 §28.4.4.14",
+      "specification_review": "reviewed",
+      "status": "verified_subset",
+      "unit_tests": "passed",
+      "upstream_comparison": "source_review"
+    },
+    {
+      "component": "Stateful SNDCP and IP",
+      "evidence": "Context and segmentation model identified.",
+      "field_definitions": "partial",
+      "independently_derived_tests": "not_run",
+      "official_conformance": "not_run",
+      "reference_implementation": "unavailable",
+      "specification": "EN 300 392-2 V3.8.1 §28",
+      "specification_review": "reviewed",
+      "status": "unsupported",
+      "unit_tests": "none",
+      "upstream_comparison": "source_review"
+    },
+    {
+      "component": "Security metadata",
+      "evidence": "Opaque ciphertext/unknown and E2EE SDS, synthetic metadata only.",
+      "field_definitions": "partial",
+      "independently_derived_tests": "passed",
+      "official_conformance": "not_run",
+      "reference_implementation": "available",
+      "specification": "EN 300 392-7 V3.5.1 §§4, 6",
+      "specification_review": "reviewed",
+      "status": "verified_subset",
+      "unit_tests": "passed",
+      "upstream_comparison": "not_applicable"
+    },
+    {
+      "component": "ACELP",
+      "evidence": "Five exact comparisons; independent artificial serial shape and BFI/WAV test.",
+      "field_definitions": "verified",
+      "independently_derived_tests": "passed",
+      "official_conformance": "offline_vectors_passed",
+      "reference_implementation": "external_adapter",
+      "specification": "EN 300 395-2 V1.3.3 §§4–8; EN 300 395-4 V1.3.1 §7.3 and Annex B/C",
+      "specification_review": "reviewed",
+      "status": "verified_subset",
+      "unit_tests": "passed",
+      "upstream_comparison": "source_review"
+    },
+    {
+      "component": "ACELP homing/equipment conformance",
+      "evidence": "Requires complete homing state procedure/file framing and the equipment test set-up.",
+      "field_definitions": "partial",
+      "independently_derived_tests": "not_run",
+      "official_conformance": "diagnostic_mismatch_and_rf_not_run",
+      "reference_implementation": "external_adapter",
+      "specification": "EN 300 395-4 V1.3.1 §7.3.3, Annex B",
+      "specification_review": "reviewed",
+      "status": "blocked",
+      "unit_tests": "none",
+      "upstream_comparison": "not_run"
+    },
+    {
+      "component": "AMR speech",
+      "evidence": "No executable AMR scope.",
+      "field_definitions": "unknown",
+      "independently_derived_tests": "not_run",
+      "official_conformance": "not_run",
+      "reference_implementation": "unavailable",
+      "specification": "EN 300 395-2 V1.3.3 §§9–12",
+      "specification_review": "identified",
+      "status": "unsupported",
+      "unit_tests": "none",
+      "upstream_comparison": "unknown"
+    },
+    {
+      "component": "DMO",
+      "evidence": "Scope and role inventory only.",
+      "field_definitions": "unknown",
+      "independently_derived_tests": "not_run",
+      "official_conformance": "not_run",
+      "reference_implementation": "unavailable",
+      "specification": "EN 300 396 parts 1, 2, 3, 4, 5, 6, 7, 10",
+      "specification_review": "reviewed",
+      "status": "unsupported",
+      "unit_tests": "none",
+      "upstream_comparison": "unknown"
+    },
+    {
+      "component": "TEDS and QAM",
+      "evidence": "Mode catalogue and coding overview.",
+      "field_definitions": "partial",
+      "independently_derived_tests": "not_run",
+      "official_conformance": "not_run",
+      "reference_implementation": "unavailable",
+      "specification": "EN 300 392-2 V3.8.1 §§5, 8–9, 23",
+      "specification_review": "reviewed",
+      "status": "unsupported",
+      "unit_tests": "none",
+      "upstream_comparison": "unknown"
+    }
+  ],
+  "counts": {
+    "independent_vectors_passed": 36,
+    "indexed_documents": 34,
+    "registered_fields": 44,
+    "registered_pdus": 7,
+    "unit_tests_passed": 28,
+    "upstream_bsch_vectors_passed_per_engine": 4,
+    "voice_annex_comparisons_passed": 5
+  },
+  "measured_results": {
+    "artificial_voice": {
+      "duration_seconds": 0.06,
+      "expected_samples": 480,
+      "invalid_frames_bfi": 1,
+      "output_samples": 480,
+      "pcm_sha256": "9bc2b7548b441372865a6896f6797a01288701107e53dccb798bdda794ace1cc",
+      "sample_rate": 8000,
+      "speech_frames": 2
+    },
+    "bsch_differential": {
+      "passed": true,
+      "revisions": {
+        "kit": "7306a08c2dc753de636aaea8187e6ac5a3a99d02",
+        "libosmocore": "4a0db85e505e1b51f7307c0433ee4faaf7a932cd",
+        "osmo": "59fb603999ca1c0302366e07253fd65b2d1fe7ca",
+        "rapidjson": "297637bc0a0f00dc504dbc1a47ebdaa577f8ae19"
+      },
+      "vectors": [
+        {
+          "id": "bsch-sync",
+          "kit": true,
+          "osmo": true,
+          "reference": true
+        },
+        {
+          "id": "bsch-one-hard-error",
+          "kit": true,
+          "osmo": true,
+          "reference": true
+        },
+        {
+          "id": "bsch-crc-negative",
+          "kit": true,
+          "osmo": true,
+          "reference": true
+        },
+        {
+          "id": "bsch-zero-type1",
+          "kit": true,
+          "osmo": true,
+          "reference": true
+        }
+      ]
+    },
+    "official_voice_offline": {
+      "codec_archive_sha256": "06fa7611fc92d46a2c0fb173aa3e007dc80a0c3f03b94eb8ed181c9b7e5f3034",
+      "comparisons": {
+        "annex_b_input_format_equivalence": {
+          "actual_bytes": 2306880,
+          "actual_sha256": "8f53386d853c48a5b2b613f5264c51e05c6c5f6492eddd6944df7284e37ecc39",
+          "expected_bytes": 2306880,
+          "expected_sha256": "8f53386d853c48a5b2b613f5264c51e05c6c5f6492eddd6944df7284e37ecc39",
+          "passed": true
+        },
+        "annex_b_offline_type4_loopback": {
+          "actual_bytes": 2306880,
+          "actual_sha256": "f3fae6d8d48d08dfe6122b84614728ec2a7e05c0153e7ecfafa73a9805faf14c",
+          "expected_bytes": 2306880,
+          "expected_sha256": "f3fae6d8d48d08dfe6122b84614728ec2a7e05c0153e7ecfafa73a9805faf14c",
+          "passed": true
+        },
+        "annex_c_channel_decoded": {
+          "actual_bytes": 1473840,
+          "actual_sha256": "80c0542f53651d1a868aac948e26c9a8f6a405a76c04b7f72443b68c5d734c10",
+          "expected_bytes": 1473840,
+          "expected_sha256": "80c0542f53651d1a868aac948e26c9a8f6a405a76c04b7f72443b68c5d734c10",
+          "passed": true
+        },
+        "annex_c_pcm": {
+          "actual_bytes": 2563200,
+          "actual_sha256": "360902fa8696bf310025cc50ae33b9c4b352ff301813617dd6894568f9a92773",
+          "expected_bytes": 2563200,
+          "expected_sha256": "360902fa8696bf310025cc50ae33b9c4b352ff301813617dd6894568f9a92773",
+          "passed": true
+        },
+        "annex_c_speech_encoded": {
+          "actual_bytes": 1473840,
+          "actual_sha256": "dc81b12603b36d43b2509ab1d14988b385a3f3df11e85a145193f90e4ecde58f",
+          "expected_bytes": 1473840,
+          "expected_sha256": "dc81b12603b36d43b2509ab1d14988b385a3f3df11e85a145193f90e4ecde58f",
+          "passed": true
+        }
+      },
+      "homing_diagnostic": {
+        "actual_bytes": 1920,
+        "actual_sha256": "a961ff60583d5c4232805ce34aeb01a397c39ef7a1f0b0c80b782ceda1b6e087",
+        "expected_bytes": 2528,
+        "expected_sha256": "c629a05d4e8f25d5a9a6f6d1a0e889ae7eab23142eb8669775e0613df8d7e42a",
+        "passed": false,
+        "scope": "standalone raw file comparison, separate processes"
+      },
+      "metrics": {
+        "duration_seconds": 160.2,
+        "expected_samples": 1281600,
+        "invalid_frames_bfi": 0,
+        "output_samples": 1281600,
+        "speech_frames": 5340
+      },
+      "official_rf_conformance": "not_run",
+      "passed": true,
+      "scope": "offline ACELP reference codec, codec initialized by each executable",
+      "vectors_archive_sha256": "f88acd1c2ed5c2edc1248207389638948efd2c90e007f2a2748b0f656f529c97"
+    }
+  },
+  "schema_version": 1,
+  "status_meanings": {
+    "blocked": "Required fixture framing, equipment or another dependency remains",
+    "documented": "Standards review without an executable claim",
+    "unknown": "Evidence insufficient to classify support",
+    "unsupported": "No verified standalone implementation for this component",
+    "verified_subset": "Executable verification with explicitly bounded scope"
+  }
+}

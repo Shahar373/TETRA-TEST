@@ -1,0 +1,798 @@
+{
+  "schema_version": 1,
+  "independently_derived": [
+    {
+      "id": "read-msb-offset",
+      "operation": "read",
+      "input": {
+        "encoding": "hex",
+        "value": "a4",
+        "bit_count": 7,
+        "offset": 1,
+        "width": 4
+      },
+      "expected": {
+        "value": 4
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "E.1.1",
+      "generation_method": "1010010 offset 1 yields 0100.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "read-lsb-packed",
+      "operation": "read",
+      "input": {
+        "encoding": "hex",
+        "order": "lsb",
+        "value": "a1",
+        "width": 4
+      },
+      "expected": {
+        "value": 8
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "E.1.1 (fixture packing negative control)",
+      "generation_method": "Reverse byte into 10000101, read 1000.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "read-length-invalid",
+      "operation": "read",
+      "input": {
+        "encoding": "bin",
+        "value": "101",
+        "bit_count": 4,
+        "width": 1
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_length",
+          "offset": 0
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "E.1.1",
+      "generation_method": "Declared bit count exceeds fixture.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sync-tmo",
+      "operation": "parse",
+      "input": {
+        "pdu": "SYNC",
+        "bits": "001101001010100101111001010101000000000010000000000110010011",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "timeslot_number": 3,
+        "ts_reserved_frames_applies": true,
+        "fields": {
+          "colour_code": 18,
+          "frame_number": 18,
+          "multiframe_number": 60
+        },
+        "mle": {
+          "fields": {
+            "mcc": 1,
+            "mnc": 12,
+            "late_entry_supported": true
+          }
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "21.4.4.2; 18.4.2.1",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "mle-sync",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-MLE-SYNC",
+        "bits": "00000000010000000000110010011",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "fields": {
+          "mcc": 1,
+          "mnc": 12,
+          "cell_load_ca": {
+            "value": 1
+          }
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "18.4.2.1",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "llc-bl-udata",
+      "operation": "parse",
+      "input": {
+        "pdu": "BL-UDATA",
+        "bits": "001010100",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "fields": {
+          "tl_sdu": {
+            "bits": "10100"
+          }
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "21.2.2.4",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "llc-truncated",
+      "operation": "parse",
+      "input": {
+        "pdu": "BL-UDATA",
+        "bits": "001",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "error": {
+          "code": "truncated",
+          "offset": 0
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "21.2.2.4",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "llc-wrong-type",
+      "operation": "parse",
+      "input": {
+        "pdu": "BL-UDATA",
+        "bits": "011000000",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_field",
+          "offset": 0
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "21.2.2.4",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "d-status",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-STATUS",
+        "bits": "010000100000000000000000111101111000000000000000",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "fields": {
+          "pre_coded_status": 49152
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.7.1.11; 14.8.34",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "d-status-optional",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-STATUS",
+        "bits": "0100001000000000000000001111011110000000000000011111100000000101101100",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "validation": "partial",
+        "unknown_tail": {
+          "bit_count": 22
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.7.1.11; E.1.1",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "d-status-empty-option",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-STATUS",
+        "bits": "0100001000000000000000001111011110000000000000010",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_optional_tail",
+          "offset": 49
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.7.1.11; E.1.1",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "d-status-hidden-tail",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-STATUS",
+        "bits": "0100001000000000000000001111011110000000000000001",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "error": {
+          "code": "unexpected_trailing_bits",
+          "offset": 48
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.7.1.11; E.1.1",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sds-type-1",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-SDS-DATA",
+        "bits": "01111010000000000000000011110110000000100110100100",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "fields": {
+          "user_data_1": {
+            "bit_count": 16
+          }
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.7.1.10; 14.8.38",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sds-type-2",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-SDS-DATA",
+        "bits": "011110100000000000000000111101101000000000000000000000100110100100",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "fields": {
+          "user_data_2": {
+            "bit_count": 32
+          }
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.7.1.10; 14.8.38",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sds-type-3",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-SDS-DATA",
+        "bits": "01111010000000000000000011110111000000000000000000000000000000000000000000000000000000100110100100",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "fields": {
+          "user_data_3": {
+            "bit_count": 64
+          }
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.7.1.10; 14.8.38",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sds-4-latin",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-SDS-DATA",
+        "bits": "01111100000000000000000011110110000000000000001110010001100000111000000000100000000101010100010001010101010001010010010000010",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "fields": {
+          "calling_party_extension": 456,
+          "length_indicator": 56
+        },
+        "application": {
+          "status": "decoded",
+          "parsed": {
+            "application": {
+              "text": "TETRA"
+            }
+          }
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.7.1.10; 29.5.2.3",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sds-4-hebrew",
+      "operation": "parse",
+      "input": {
+        "pdu": "SDS-SIMPLE-TEXT",
+        "bits": "000010010000100011111001111011001110010111101101",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "application": {
+          "status": "decoded",
+          "text": "שלום"
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "29.4.3.9; 29.5.2.3; 29.5.4.1",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sds-4-unhandled-pid",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-SDS-DATA",
+        "bits": "01111010000000000000000011110111100000001011011111111010",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "application": {
+          "status": "unsupported_or_unknown_pid",
+          "protocol_id": 127
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.7.1.10; 29.4.3.9",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sds-4-opaque-e2ee",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-SDS-DATA",
+        "bits": "011110100000000000000000111101111000000011000000100010100",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "validation": "partial",
+        "application": {
+          "status": "opaque_e2ee",
+          "protocol_id": 8
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "29.4.3.9",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sds-4-sds-tl",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-SDS-DATA",
+        "bits": "011110100000000000000000111101111000000011001000001010100",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "application": {
+          "status": "unsupported_sds_tl",
+          "protocol_id": 130
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "29.4.1; 29.4.3.9",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sds-4-unsupported-encoding",
+      "operation": "parse",
+      "input": {
+        "pdu": "SDS-SIMPLE-TEXT",
+        "bits": "00000010000000001111111",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "application": {
+          "status": "unsupported_text_encoding"
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "29.5.4.1",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sds-4-unaligned-text",
+      "operation": "parse",
+      "input": {
+        "pdu": "SDS-SIMPLE-TEXT",
+        "bits": "00000010000000011111111",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "error": {
+          "code": "unaligned_text",
+          "offset": 16
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "29.5.2.3; 29.5.4.1",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sds-4-length-limit",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-SDS-DATA",
+        "bits": "0111101000000000000000001111011111111111111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "fields": {
+          "length_indicator": 2047,
+          "user_data_4": {
+            "bit_count": 2047
+          }
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.8.24; 14.8.38",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sds-4-too-short",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-SDS-DATA",
+        "bits": "011110100000000000000000111101111000000011001010",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "error": {
+          "code": "truncated",
+          "offset": 44,
+          "requested": 12,
+          "available": 4
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.7.1.10; 14.8.24",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sds-reserved-address",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-SDS-DATA",
+        "bits": "0111100",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_field",
+          "offset": 5
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.8.9",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sds-wrong-direction",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-SDS-DATA",
+        "bits": "0111101000000000000000001111011",
+        "protection": "plaintext_lab",
+        "direction": "uplink"
+      },
+      "expected": {
+        "error": {
+          "code": "wrong_direction",
+          "offset": 0
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "14.7.1.10",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sndcp-unitdata",
+      "operation": "parse",
+      "input": {
+        "pdu": "SN-UNITDATA",
+        "bits": "01000011000000000000010101111101",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "fields": {
+          "nsapi": 3
+        },
+        "network_payload": {
+          "status": "opaque_network_pdu",
+          "raw": {
+            "hex": "057d"
+          }
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "28.4.4.14",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sndcp-compressed",
+      "operation": "parse",
+      "input": {
+        "pdu": "SN-UNITDATA",
+        "bits": "010000110001000000000101",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "network_payload": {
+          "status": "opaque_compressed"
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "28.4.4.14; 28.4.5.27",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "sndcp-nsapi-reserved",
+      "operation": "parse",
+      "input": {
+        "pdu": "SN-UNITDATA",
+        "bits": "0100111100000000",
+        "protection": "plaintext_lab",
+        "direction": "downlink"
+      },
+      "expected": {
+        "error": {
+          "code": "invalid_field",
+          "offset": 4
+        }
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "28.4.5.22",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "protection-ciphertext",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-SDS-DATA",
+        "bits": "01111010000000000000000011110111100000111000000000100000000101010100010001010101010001010010010000010",
+        "protection": "ciphertext",
+        "direction": "downlink"
+      },
+      "expected": {
+        "validation": "opaque",
+        "fields": []
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "EN 300 392-7 V3.5.1 §6 (project policy)",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "protection-unknown",
+      "operation": "parse",
+      "input": {
+        "pdu": "D-SDS-DATA",
+        "bits": "01111010000000000000000011110111100000111000000000100000000101010100010001010101010001010010010000010",
+        "protection": "unknown",
+        "direction": "downlink"
+      },
+      "expected": {
+        "validation": "opaque",
+        "fields": []
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "EN 300 392-7 V3.5.1 §6 (project policy)",
+      "generation_method": "Pack declared fields by normative order. Expected values are original literals.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "bsch-sync",
+      "operation": "bsch",
+      "input": {
+        "bits": "000101110101111010011000011100001100010011111101001101010100111100100100101011000001001010011011011001110110111101101001"
+      },
+      "expected": {
+        "type_1": {
+          "bits": "001101001010100101111001010101000000000010000000000110010011"
+        },
+        "crc_valid": true,
+        "received_crc": "1011000011001001",
+        "distance": 0,
+        "unique_path": true,
+        "validation": "pass"
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "8.2.3.1; 8.2.3.3; 8.2.4.1; 8.2.5; 8.3.1.2",
+      "generation_method": "Equation-based encoder, polynomial CRC division, inverse permutation and feedback register.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "bsch-one-hard-error",
+      "operation": "bsch",
+      "input": {
+        "bits": "000101110101111010011000011100001100010011111101001100010100111100100100101011000001001010011011011001110110111101101001"
+      },
+      "expected": {
+        "type_1": {
+          "bits": "001101001010100101111001010101000000000010000000000110010011"
+        },
+        "crc_valid": true,
+        "received_crc": "1011000011001001",
+        "distance": 1,
+        "unique_path": true,
+        "validation": "pass"
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "8.2.3.1; 8.2.3.3; 8.2.4.1; 8.2.5; 8.3.1.2",
+      "generation_method": "Equation-based encoder, polynomial CRC division, inverse permutation and feedback register.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "bsch-crc-negative",
+      "operation": "bsch",
+      "input": {
+        "bits": "100101110101111010011000011100001100010011111101001101110100111101100100101011000001001010011011011001110110101101101001"
+      },
+      "expected": {
+        "type_1": {
+          "bits": "001101001010100101111001010101000000000010000000000110010011"
+        },
+        "crc_valid": false,
+        "received_crc": "1011000011001000",
+        "distance": 0,
+        "unique_path": true,
+        "validation": "fail"
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "8.2.3.1; 8.2.3.3; 8.2.4.1; 8.2.5; 8.3.1.2",
+      "generation_method": "Equation-based encoder, polynomial CRC division, inverse permutation and feedback register.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "bsch-zero-type1",
+      "operation": "bsch",
+      "input": {
+        "bits": "101111111101010011111101100110100100000001000111101001001010111010100011101000101111001000101111011111110101101010111001"
+      },
+      "expected": {
+        "type_1": {
+          "bits": "000000000000000000000000000000000000000000000000000000000000"
+        },
+        "crc_valid": true,
+        "received_crc": "0001001011110000",
+        "distance": 0,
+        "unique_path": true,
+        "validation": "pass"
+      },
+      "specification": "EN 300 392-2 V3.8.1",
+      "clause": "8.2.3.1; 8.2.3.3; 8.2.4.1; 8.2.5; 8.3.1.2",
+      "generation_method": "Equation-based encoder, polynomial CRC division, inverse permutation and feedback register.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    },
+    {
+      "id": "voice-bfi-artificial",
+      "operation": "voice_metrics",
+      "input": {
+        "hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expected": {
+        "speech_frames": 2,
+        "invalid_frames_bfi": 1,
+        "expected_samples": 480,
+        "duration_seconds": 0.06
+      },
+      "specification": "EN 300 395-2 V1.3.3",
+      "clause": "8; 4.3",
+      "generation_method": "Two artificial serial records, BFI values 0 and 1. Parameters are synthetic.",
+      "provenance": "independently_derived_synthetic",
+      "verification": "run vectors CLI"
+    }
+  ],
+  "official_external": [
+    {
+      "id": "etsi-acelp-option1",
+      "specification": "EN 300 395-4 V1.3.1",
+      "clause": "7.3, Annex B and Annex C",
+      "input": "ORIGNL.ZIP seq1_72.in / seq1_an.in",
+      "expected": "seq4_72.out and Annex C intermediates",
+      "generation_method": "ETSI supplied",
+      "provenance": "external ETSI archive, see standards manifest",
+      "verification": "run voice-conformance CLI"
+    }
+  ],
+  "upstream_regressions": []
+}

@@ -1,0 +1,16 @@
+# Layer 3 reference
+
+| Family | Purpose, direction and procedure | Fields and security context | Normative entry / coverage |
+|---|---|---|---|
+| D-MLE-SYNC / network broadcast | SwMI to MS. A serving-cell SYNC updates MLE metadata for a CA terminal; reselection uses broadcast information with context. | D-MLE-SYNC is a fixed 29-bit component of SYNC. Other broadcasts vary by profile and optional IEs. | AI §§17–18, especially §18.4.2.1. Initial D-MLE-SYNC parser verified. |
+| Call setup and alert | U-SETUP or D-SETUP starts the mobile- or network-originated leg. U/D-ALERT and U/D-CONNECT depend on call type, endpoint and service. | PDU type and call identification plus basic service, parties and conditional/optional IEs. Control signalling can be protected by AIE. | §§11, 14.3, 14.7. Both upstreams identify CMCE types; tetra-kit has more field-oriented dispatch. |
+| Call release and clearing | U/D-DISCONNECT and U/D-RELEASE carry termination and update call state according to the call procedure. | Call ID, cause and conditional options specified per PDU. Apply the protection metadata. | §§11, 14.3, 14.7. Documented, no reference state machine. |
+| Group calls and late entry | Group call establishment, channel assignment and call association use CMCE and MAC together. Group membership and attachment are separate mobility contexts. | Group/call address, service info, grant/traffic context, and optional late-entry behaviour. AIE may protect signalling and traffic. | §§11, 14, 16, 21, 23. Upstream per-message coverage, no independent validation. |
+| Registration, detach and authentication | U-LOCATION UPDATE DEMAND and its D-ACCEPT or D-REJECT variants implement attachment/reselection procedures. Detach and group attachment follow separate MM exchanges. | Update type, address context, capabilities, accept/reject and optional elements. Authentication lifecycle is defined separately by Security §4. | AI §§15–16. Static mapping only. |
+| SDS and status | U/D-SDS-DATA and U/D-STATUS. Connectionless message handling; transport or reporting requires the applicable application profile. | Calling/called address variants, type/length and optional elements. AIE can protect the outer message; application E2EE can independently protect its body. | §§13–14, 29. D-SDS-DATA / D-STATUS tested. |
+| Packet data | SNDCP establishes a context then carries acknowledged SN-DATA or unacknowledged SN-UNITDATA, with release and reconnection as applicable. | NSAPI, compression selectors and payload. Upper protection and reassembly require cross-layer evidence. | §28. SN-UNITDATA envelope verified. |
+| Supplementary services | Service-specific control via CMCE/related DSS or facility signalling. | Facility and optional IEs depend on the supplementary service specification. | §§12, 14 and EN 300 392-9. Catalogue only. |
+
+Annex E defines MSB-first information fields and the optional-element envelope. MLE inserts and removes the protocol discriminator as defined in §§18 and E.1.1. The parser fixtures for CMCE/SNDCP start after that discriminator has been removed. Explicit direction controls interpretation of the PDU type.
+
+[MAC](MAC_REFERENCE.md) · [LLC](LLC_REFERENCE.md) · [Data](SDS_REFERENCE.md)
