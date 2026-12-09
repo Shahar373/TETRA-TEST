@@ -89,30 +89,44 @@ def verify_evidence(root, summary):
     return evidence
 
 
-def block_golden_check(execution, expected_sync):
+def block_golden_check(execution, expected_sync, expected_sch_f=None):
     """Check the complete traced inventory against fixed fixture expectations."""
     decoder = execution.decoder
     result = {
         "decoder": decoder,
         "verdict": "inconclusive",
-        "detail": "No coordinate-bearing SYNC block observations",
+        "detail": "No coordinate-bearing block observations for the fixture expectations",
     }
-    if not execution.blocks:
-        return result
     expected = {
         (burst["burst_start_bit"], ordinal): burst[field]
-        for burst in expected_sync
+        for burst in expected_sync or ()
         if decoder in burst["observed_by"]
         for ordinal, field in enumerate(("bsch_crc", "sch_hd_crc"), start=1)
     }
-    actual = {coordinate(item): item["crc_status"] for item in execution.blocks}
+    expected.update(
+        {
+            (burst["burst_start_bit"], 0): burst["crc"]
+            for burst in expected_sch_f or ()
+            if decoder in burst["observed_by"]
+        }
+    )
+    ordinals = ({1, 2} if expected_sync is not None else set()) | (
+        {0} if expected_sch_f is not None else set()
+    )
+    actual = {
+        coordinate(item): item["crc_status"]
+        for item in execution.blocks
+        if item["block_ordinal"] in ordinals
+    }
+    if not actual:
+        return result
     for key in sorted(expected.keys() | actual.keys()):
         target, observed = expected.get(key), actual.get(key)
         if target != observed:
             return {
                 "decoder": decoder,
                 "verdict": "fail",
-                "detail": f"SYNC offset {key[0]}, block {key[1]} expected "
+                "detail": f"{'SCH/F' if key[1] == 0 else 'SYNC'} offset {key[0]}, block {key[1]} expected "
                 f"{target or 'absent'}, observed {observed or 'absent'}",
             }
     return {

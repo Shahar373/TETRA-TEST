@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 
 VECTORS = Path(__file__).resolve().parents[1] / "tests/vectors"
+CELL_SEED = (1 << 22) | (1 << 8) | (7 << 2) | 3
+BOUNDARY_TRAINING = "1011011100000110101101"
 
 
 def pack_fields(*fields):
@@ -67,29 +69,49 @@ def burst(sysinfo, damaged_crc, *, damaged_bsch=False):
     sync = pack_fields(
         (0, 4), (7, 6), (0, 2), (18, 5), (2, 6), (0, 8), (1, 10), (1, 14), (0, 5)
     )
-    cell_seed = (1 << 22) | (1 << 8) | (7 << 2) | 3
-    normal = "1011011100000110101101"
     sync_training = "11000001100111001110100111000001100111"
     frequency = "1" * 8 + "0" * 64 + "1" * 8
-    aach = xor_scrambling("0" * 30, cell_seed)
+    aach = xor_scrambling("0" * 30, CELL_SEED)
     # Phase adjustment placeholders are sufficient for the hard-bit receiver
     # fixture. They have no phase-modulator or waveform semantics here.
     result = (
-        normal[10:]
+        BOUNDARY_TRAINING[10:]
         + "00"
         + frequency
         + coded_block(sync, 11, 3, damaged_bsch)
         + sync_training
         + aach
-        + coded_block(sysinfo, 101, cell_seed, damaged_crc)
+        + coded_block(sysinfo, 101, CELL_SEED, damaged_crc)
         + "00"
-        + normal[:10]
+        + BOUNDARY_TRAINING[:10]
     )
     assert len(result) == 510
     return result
 
 
-def save(name, fmt, bits, expected, description, *, expected_sync=None):
+def normal_burst(damaged_crc):
+    """Fixed SCH/F hard bits with a null MAC address and no user data."""
+    data = coded_block("0" * 268, 103, CELL_SEED, damaged_crc)
+    aach = xor_scrambling("0" * 30, CELL_SEED)
+    training_n = "1101000011101001110100"
+    frame = (
+        BOUNDARY_TRAINING[10:]
+        + "00"
+        + data[:216]
+        + aach[:14]
+        + training_n
+        + aach[14:]
+        + data[216:]
+        + "00"
+        + BOUNDARY_TRAINING[:10]
+    )
+    assert len(frame) == 510
+    return frame
+
+
+def save(
+    name, fmt, bits, expected, description, *, expected_sync=None, expected_sch_f=None
+):
     payload = {
         "schema_version": 1,
         "fixture_id": name,
@@ -106,6 +128,8 @@ def save(name, fmt, bits, expected, description, *, expected_sync=None):
         payload["expected_sysinfo"] = expected
     if expected_sync is not None:
         payload["expected_sync"] = expected_sync
+    if expected_sch_f is not None:
+        payload["expected_sch_f"] = expected_sch_f
     (VECTORS / f"{name}.json").write_text(json.dumps(payload, indent=2) + "\n")
 
 
@@ -208,6 +232,40 @@ def main():
             expected_burst(510, "pass", "fail"),
             expected_burst(1020, "fail", "fail"),
         ],
+    )
+
+    sch_stream = burst(baseline, True) * 2 + burst(baseline, False)
+    sch_stream += normal_burst(False) + normal_burst(True) + "0" * 64
+    save(
+        "downlink-sch-f",
+        "dl-continuous-type5",
+        sch_stream,
+        [{"burst_start_bit": 1020, "bits": baseline}],
+        "Continuous downlink fixture with one accepted and one rejected SCH/F block across two input spans",
+        expected_sync=[
+            expected_burst(0, "pass", "fail", acquisition=True),
+            expected_burst(510, "pass", "fail"),
+            expected_burst(1020, "pass", "pass"),
+        ],
+        expected_sch_f=[
+            {
+                "burst_start_bit": 1530,
+                "crc": "pass",
+                "observed_by": ["osmo-tetra", "tetra-kit"],
+            },
+            {
+                "burst_start_bit": 2040,
+                "crc": "fail",
+                "observed_by": ["osmo-tetra", "tetra-kit"],
+            },
+        ],
+    )
+    save(
+        "llc-bl-udata",
+        "llc-pdu",
+        "001010100",
+        "001010100",
+        "Framed clear BL-UDATA with a five-bit synthetic TL-SDU",
     )
 
 

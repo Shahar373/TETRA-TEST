@@ -8,6 +8,7 @@ from pathlib import Path
 from . import __version__
 from .adapters.offline import PINS, find_executable
 from .block_evidence import verify_evidence
+from .bsch_evidence import verify_bsch
 from .core import InputError, load_fixture, read_limited, sha256, strict_json, validate
 from .inspector import inspect
 from .protocol import parse_mac
@@ -30,6 +31,7 @@ def report(path, as_json):
             if not digest or sha256(read_limited(log, 12_582_912)) != digest:
                 raise InputError(f"decoder log hash mismatch: {log.name}")
     evidence = verify_evidence(root, summary)
+    bsch = verify_bsch(root, summary)
     if as_json:
         emit(summary)
         return
@@ -56,10 +58,15 @@ def report(path, as_json):
             return sum(item["category"] == category for item in outcomes)
 
         print(
-            f"SYNC block observations {evidence['count']}  |  "
+            f"Block observations {evidence['count']}  |  "
             f"CRC agreements {count('exact_agreement')}  |  "
             f"CRC disagreements {count('crc_disagreement')}  |  "
             f"Unpaired {count('incomplete_result')}"
+        )
+    if bsch is not None:
+        print(
+            f"BSCH reference {bsch['verdict']}  |  {bsch['count']} burst coordinates  |  "
+            f"{bsch['comparisons']['exact_agreement']} matching Type 1 comparisons"
         )
     print(f"Run {summary['run_id']}")
 
@@ -126,7 +133,8 @@ def main(argv=None):
                 {
                     "version": __version__,
                     "decoders": checks,
-                    "reference": ["mac-type1", "mac-type2-crc"],
+                    "reference": ["mac-type1", "mac-type2-crc", "llc-pdu"],
+                    "bsch_cross_check": "coordinate-bearing offline SYNC bursts",
                     "uplink": "unsupported",
                     "hardware_input": "unsupported",
                     "differential": "ready"

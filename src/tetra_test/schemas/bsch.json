@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "fixture_sha256",
+    "reference_revision",
+    "burst_start_bit",
+    "input_start_bit",
+    "input_bit_length",
+    "scope",
+    "type1_bits",
+    "crc_valid",
+    "unique_path",
+    "distance",
+    "interpretation",
+    "upstream"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "fixture_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "reference_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "minLength": 40,
+      "maxLength": 40
+    },
+    "burst_start_bit": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 262144
+    },
+    "input_start_bit": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 262144
+    },
+    "input_bit_length": {
+      "const": 120
+    },
+    "scope": {
+      "enum": [
+        "synthetic",
+        "lab-plaintext"
+      ]
+    },
+    "type1_bits": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[01]{60}$",
+          "minLength": 60,
+          "maxLength": 60
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "crc_valid": {
+      "type": "boolean"
+    },
+    "unique_path": {
+      "type": "boolean"
+    },
+    "distance": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 120
+    },
+    "interpretation": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "upstream": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decoder",
+          "crc_status",
+          "agreement"
+        ],
+        "properties": {
+          "decoder": {
+            "enum": [
+              "osmo-tetra",
+              "tetra-kit"
+            ]
+          },
+          "crc_status": {
+            "enum": [
+              "pass",
+              "fail"
+            ]
+          },
+          "agreement": {
+            "enum": [
+              "exact_agreement",
+              "both_rejected",
+              "crc_disagreement",
+              "type1_disagreement",
+              "incomplete",
+              "ambiguous_reference"
+            ]
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 2
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "crc_valid": {
+            "const": true
+          },
+          "unique_path": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "type1_bits": {
+            "type": "string",
+            "pattern": "^[01]{60}$",
+            "minLength": 60,
+            "maxLength": 60
+          },
+          "interpretation": {
+            "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "type1_bits": {
+            "type": "null"
+          },
+          "interpretation": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

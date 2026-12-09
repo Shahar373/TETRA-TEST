@@ -1,5 +1,8 @@
 # Phase 2 continuous downlink block evidence
 
+See [Phase 3 reference work](PHASE3_REFERENCE.md) for the added BSCH
+reference and continuous normal SCH/F trace.
+
 The patched build emits receive-side metadata for synchronization
 bursts. It records validation outcomes from the existing decoder CRC
 functions. The build verifies each patch hash from the upstream pin

@@ -8,11 +8,11 @@ exports with provenance.
 
 ## Build
 
-Linux x86-64 and Ubuntu/WSL2 are the primary targets. The source is portable
-to Linux ARM64 in principle. Raspberry Pi 5 execution is pending verification.
+Ubuntu x86-64 and ARM64 replay are covered by the CI matrix. WSL2 and
+Raspberry Pi 5 device execution are pending.
 
 ```sh
-git clone --branch phase-2-crc-conformance --recurse-submodules https://github.com/Shahar373/TETRA-TEST.git
+git clone --branch phase-3-bsch-reference --recurse-submodules https://github.com/Shahar373/TETRA-TEST.git
 cd TETRA-TEST
 
 sudo apt-get update
@@ -66,7 +66,7 @@ runtime verification and preserves per-decoder stdout/stderr.
 Instrumented SYNC observations are also exported as `blocks.jsonl`, including
 CRC failures and absolute input coordinates. Fixtures can assert expected CRCs
 per burst and intentionally require zero accepted SYSINFO payloads. See
-[block evidence](docs/BLOCK_EVIDENCE.md) and the [next development steps](docs/NEXT_STEPS.md).
+[block evidence](docs/BLOCK_EVIDENCE.md) and the [reference integration and codec checks](docs/PHASE3_REFERENCE.md).
 For a different build location, pass `--build-root`. The optional JSON run
 configuration controls the decoder timeout. A differential review can
 supply cited findings using `--review` and the review schema.

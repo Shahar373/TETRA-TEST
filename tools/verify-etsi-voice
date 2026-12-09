@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ $# != 2 ]]; then
+    echo "Usage: tools/verify-etsi-voice CODEC.zip VECTORS.zip" >&2
+    exit 2
+fi
+
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+revision="840cd5169fd837a2eca0d92ee744d1e8b00ac269"
+codec="$(realpath -- "$1")"
+vectors="$(realpath -- "$2")"
+if ! git -C "$root" cat-file -e "$revision^{commit}" 2>/dev/null; then
+    echo "Track B commit $revision is missing in this checkout." >&2
+    echo "Fetch origin research/etsi-bitstream to make the reference available." >&2
+    exit 2
+fi
+
+work="$(mktemp -d)"
+trap 'rm -rf -- "$work"' EXIT
+git -C "$root" archive "$revision" research | tar -x -C "$work"
+cd -- "$work"
+# The pinned Track B runner verifies both ETSI archive hashes before unpacking.
+python3 -B -m research.cli voice-conformance "$codec" "$vectors"

@@ -269,6 +269,7 @@
               },
               "block_ordinal": {
                 "enum": [
+                  0,
                   1,
                   2
                 ]
@@ -311,6 +312,73 @@
     },
     "block_checks": {
       "$ref": "#/properties/golden_checks"
+    },
+    "bsch_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "sha256",
+        "verdict",
+        "comparisons"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "verdict": {
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive"
+          ]
+        },
+        "comparisons": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "exact_agreement",
+            "both_rejected",
+            "crc_disagreement",
+            "type1_disagreement",
+            "incomplete",
+            "ambiguous_reference"
+          ],
+          "properties": {
+            "exact_agreement": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "both_rejected": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "crc_disagreement": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "type1_disagreement": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "incomplete": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "ambiguous_reference": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
     }
   },
   "required": [

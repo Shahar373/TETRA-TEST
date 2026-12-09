@@ -185,7 +185,7 @@ def run_decoder(decoder, fixture, build_root, timeout):
             parser = parse_osmo if osmo else parse_kit
             stdout_text = result.outputs["stdout"]
             try:
-                trace = read_trace(stdout_text, len(fixture["bits"]))
+                trace = read_trace(stdout_text, len(fixture["bits"]), decoder)
             except InputError as exc:
                 result.status, result.detail = "error", str(exc)
                 return result

@@ -14,13 +14,29 @@
  					fprintf(stderr, "#### SYNC burst at offset %u?!?\n", train_seq_offs);
  					trs->state = RX_S_UNLOCKED;
  				}
+@@ -130,9 +132,13 @@
+ 			case TETRA_TRAIN_NORM_1:
+ 			case TETRA_TRAIN_NORM_2:
+ 			case TETRA_TRAIN_NORM_3:
+-				if (train_seq_offs == 244)
++				if (train_seq_offs == 244) {
++					if (rc == TETRA_TRAIN_NORM_1)
++						printf("TETRA_TEST_NORMAL %u\n", trs->bitbuf_start_bitnum);
+ 					tetra_burst_rx_cb(trs->bitbuf, TETRA_BITS_PER_TS, rc, trs->burst_cb_priv);
+-				else
++					if (rc == TETRA_TRAIN_NORM_1)
++						puts("TETRA_TEST_NORMAL_END");
++				} else
+ 					fprintf(stderr, "#### SYNC burst at offset %u?!?\n", train_seq_offs);
+ 				break;
+ 			default:
 --- a/src/lower_mac/tetra_lower_mac.c
 +++ b/src/lower_mac/tetra_lower_mac.c
 @@ -260,6 +260,9 @@
  
  	if (tbp->have_crc16) {
  		uint16_t crc = crc16_ccitt_bits(type2, tbp->type1_bits+16);
-+		if (type == TPSAP_T_SB1 || type == TPSAP_T_SB2)
++		if (type == TPSAP_T_SB1 || type == TPSAP_T_SB2 || type == TPSAP_T_SCH_F)
 +			printf("TETRA_TEST_CRC %u %u %s\n", blk_num, tbp->type1_bits,
 +			       crc == TETRA_CRC_OK ? "pass" : "fail");
  		printf("CRC COMP: 0x%04x ", crc);

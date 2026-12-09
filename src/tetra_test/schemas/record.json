@@ -36,7 +36,8 @@
       "enum": [
         "mac-type1",
         "mac-type2-crc",
-        "input"
+        "input",
+        "llc-pdu"
       ]
     },
     "sequence": {
@@ -62,6 +63,7 @@
     "layer": {
       "enum": [
         "MAC",
+        "LLC",
         null
       ]
     },
@@ -122,7 +124,8 @@
           "enum": [
             "dl-continuous-type5",
             "mac-type1",
-            "mac-type2-crc"
+            "mac-type2-crc",
+            "llc-pdu"
           ]
         },
         "scope": {
