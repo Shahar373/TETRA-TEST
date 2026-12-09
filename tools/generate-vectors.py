@@ -62,7 +62,7 @@ def coded_block(pdu, parameter, init, damaged_crc=False):
     return xor_scrambling(interleaved, init)
 
 
-def burst(sysinfo, damaged_crc):
+def burst(sysinfo, damaged_crc, *, damaged_bsch=False):
     # Fixed invented cell code: colour 7, MCC 1, MNC 1, TN 1, FN 18, MN 2.
     sync = pack_fields(
         (0, 4), (7, 6), (0, 2), (18, 5), (2, 6), (0, 8), (1, 10), (1, 14), (0, 5)
@@ -78,7 +78,7 @@ def burst(sysinfo, damaged_crc):
         normal[10:]
         + "00"
         + frequency
-        + coded_block(sync, 11, 3)
+        + coded_block(sync, 11, 3, damaged_bsch)
         + sync_training
         + aach
         + coded_block(sysinfo, 101, cell_seed, damaged_crc)
@@ -89,7 +89,7 @@ def burst(sysinfo, damaged_crc):
     return result
 
 
-def save(name, fmt, bits, expected, description):
+def save(name, fmt, bits, expected, description, *, expected_sync=None):
     payload = {
         "schema_version": 1,
         "fixture_id": name,
@@ -104,7 +104,18 @@ def save(name, fmt, bits, expected, description):
     if isinstance(expected, list):
         del payload["expected_bits"]
         payload["expected_sysinfo"] = expected
+    if expected_sync is not None:
+        payload["expected_sync"] = expected_sync
     (VECTORS / f"{name}.json").write_text(json.dumps(payload, indent=2) + "\n")
+
+
+def expected_burst(offset, bsch_crc, sch_hd_crc, *, acquisition=False):
+    return {
+        "burst_start_bit": offset,
+        "bsch_crc": bsch_crc,
+        "sch_hd_crc": sch_hd_crc,
+        "observed_by": ["tetra-kit"] if acquisition else ["osmo-tetra", "tetra-kit"],
+    }
 
 
 def main():
@@ -175,6 +186,28 @@ def main():
             {"burst_start_bit": 2063, "bits": alternate},
         ],
         "Two distinct clean SYSINFO PDUs with shifted coordinates, three damaged CRC blocks and a partial final burst",
+        expected_sync=[
+            expected_burst(23, "pass", "fail", acquisition=True),
+            expected_burst(533, "pass", "fail"),
+            expected_burst(1043, "pass", "pass"),
+            expected_burst(1553, "pass", "fail"),
+            expected_burst(2063, "pass", "pass"),
+        ],
+    )
+    rejected = (
+        burst(baseline, True) * 2 + burst(alternate, True, damaged_bsch=True) + "0" * 64
+    )
+    save(
+        "downlink-no-valid-sysinfo",
+        "dl-continuous-type5",
+        rejected,
+        [],
+        "Synthetic acquisition and CRC rejection on both block types with zero accepted SYSINFO PDUs",
+        expected_sync=[
+            expected_burst(0, "pass", "fail", acquisition=True),
+            expected_burst(510, "pass", "fail"),
+            expected_burst(1020, "fail", "fail"),
+        ],
     )
 
 

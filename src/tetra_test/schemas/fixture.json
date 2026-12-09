@@ -52,7 +52,7 @@
     },
     "expected_sysinfo": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "maxItems": 128,
       "items": {
         "type": "object",
@@ -74,6 +74,51 @@
             "maxLength": 124
           }
         }
+      }
+    },
+    "expected_sync": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 514,
+      "items": {
+        "type": "object",
+        "properties": {
+          "burst_start_bit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 262144
+          },
+          "bsch_crc": {
+            "enum": [
+              "pass",
+              "fail"
+            ]
+          },
+          "sch_hd_crc": {
+            "enum": [
+              "pass",
+              "fail"
+            ]
+          },
+          "observed_by": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "osmo-tetra",
+                "tetra-kit"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "burst_start_bit",
+          "bsch_crc",
+          "sch_hd_crc",
+          "observed_by"
+        ],
+        "additionalProperties": false
       }
     }
   },

@@ -72,3 +72,36 @@ hard-bit input. CRC evidence comes from the decoder. Other burst
 types and ARM64 runtime parity remain open. Further work can extend
 the corpus and cover additional conformance definitions using the same
 provenance model.
+
+## CRC conformance fixtures
+
+`expected_sync` lists the complete expected SYNC trace inventory for a
+clear Type 5 fixture. Each ordered entry identifies its burst offset,
+the expected BSCH and SCH/HD CRC status, and the decoders expected to
+report it. CRC states describe the synthetic block coding. The
+`observed_by` array separately describes bounded acquisition behavior
+for the pinned decoders. An extra observation, a missing expected
+coordinate in a produced trace, or an unexpected CRC fails the block
+check. No trace gives an inconclusive block check.
+
+The run retains these verdicts as `block_checks` in `summary.json`,
+alongside payload `golden_checks` and pairwise `block_evidence`.
+A pair of decoders agreeing on a CRC can still fail an independent
+fixture expectation.
+
+An empty `expected_sysinfo` list is a negative payload expectation.
+A decoder passes this check only when its SYNC block trace matches
+the fixture and it emits zero SYSINFO payloads. For a nonempty
+expectation, a verified block trace with missing SYSINFO is a failure.
+Fixtures that omit the new fields use the existing comparison path.
+
+```sh
+tetra-test compare tests/vectors/downlink-no-valid-sysinfo.json --out runs/crc-rejections
+tetra-test report runs/crc-rejections
+```
+
+The negative fixture deliberately gives the final BSCH and SCH/HD
+blocks bad outer CRCs before convolutional coding. Both pinned
+decoders rejected both blocks at offset 1020 and reported zero
+SYSINFO payloads over the run. The fixture exercises integrity and
+evidence handling on synthetic bits. [ETSI EN 300 392-2 V2.3.2 §8.2.3.3 and §8.3.2](https://www.etsi.org/deliver/etsi_en/300300_300399/30039202/02.03.02_60/en_30039202v020302p.pdf#page=71)

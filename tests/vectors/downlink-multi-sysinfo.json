@@ -16,5 +16,51 @@
       "burst_start_bit": 2063,
       "bits": "1000001100100001010010000000001000000000000000000000000000100000000000000000000000000000000011001111111111111111000000000000"
     }
+  ],
+  "expected_sync": [
+    {
+      "burst_start_bit": 23,
+      "bsch_crc": "pass",
+      "sch_hd_crc": "fail",
+      "observed_by": [
+        "tetra-kit"
+      ]
+    },
+    {
+      "burst_start_bit": 533,
+      "bsch_crc": "pass",
+      "sch_hd_crc": "fail",
+      "observed_by": [
+        "osmo-tetra",
+        "tetra-kit"
+      ]
+    },
+    {
+      "burst_start_bit": 1043,
+      "bsch_crc": "pass",
+      "sch_hd_crc": "pass",
+      "observed_by": [
+        "osmo-tetra",
+        "tetra-kit"
+      ]
+    },
+    {
+      "burst_start_bit": 1553,
+      "bsch_crc": "pass",
+      "sch_hd_crc": "fail",
+      "observed_by": [
+        "osmo-tetra",
+        "tetra-kit"
+      ]
+    },
+    {
+      "burst_start_bit": 2063,
+      "bsch_crc": "pass",
+      "sch_hd_crc": "pass",
+      "observed_by": [
+        "osmo-tetra",
+        "tetra-kit"
+      ]
+    }
   ]
 }
