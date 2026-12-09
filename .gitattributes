@@ -1,0 +1,2 @@
+# Unified diff context lines preserve upstream tabs and blank lines.
+tools/decoder-patches/*.patch -whitespace

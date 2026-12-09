@@ -1,7 +1,7 @@
 # TETRA-TEST
 
 Offline TETRA conformance and protocol research for synthetic and approved
-plaintext laboratory fixtures. Phase 1 compares two pinned downlink decoders
+plaintext laboratory fixtures. The platform compares two pinned downlink decoders
 at a single verified boundary, the 124-bit SYSINFO MAC PDU. It includes an
 independent Bit Inspector, a security-class reference model and experiment
 exports with provenance.
@@ -12,12 +12,12 @@ Linux x86-64 and Ubuntu/WSL2 are the primary targets. The source is portable
 to Linux ARM64 in principle. Raspberry Pi 5 execution is pending verification.
 
 ```sh
-git clone --branch phase-0-1 --recurse-submodules https://github.com/Shahar373/TETRA-TEST.git
+git clone --branch phase-2-block-evidence --recurse-submodules https://github.com/Shahar373/TETRA-TEST.git
 cd TETRA-TEST
 
 sudo apt-get update
 sudo apt-get install build-essential cmake pkg-config python3-venv \
-  libosmocore-dev libtalloc-dev rapidjson-dev zlib1g-dev util-linux
+  libosmocore-dev libtalloc-dev rapidjson-dev zlib1g-dev util-linux patch
 
 python3 -m venv .venv
 . .venv/bin/activate
@@ -53,7 +53,7 @@ tetra-test replay tests/vectors/downlink-baseline.json \
 tetra-test replay tests/vectors/downlink-baseline.json \
   --mode tetra-kit --out runs/kit
 
-tetra-test compare tests/vectors/downlink-offset.json --out runs/comparison
+tetra-test compare tests/vectors/downlink-multi-sysinfo.json --out runs/comparison
 tetra-test inspect runs/comparison --record 0
 tetra-test report runs/comparison
 tetra-test report runs/comparison --json
@@ -63,6 +63,8 @@ Replay requires a new output directory. It returns 0 for pass, 1 for a
 failed experiment, and 2 for inconclusive, unavailable, or invalid input.
 `doctor` verifies build metadata and the executable hash. Replay performs
 runtime verification and preserves per-decoder stdout/stderr.
+Instrumented SYNC observations are also exported as `blocks.jsonl`, including
+CRC failures and absolute input coordinates. See [block evidence](docs/BLOCK_EVIDENCE.md).
 For a different build location, pass `--build-root`. The optional JSON run
 configuration controls the decoder timeout. A differential review can
 supply cited findings using `--review` and the review schema.

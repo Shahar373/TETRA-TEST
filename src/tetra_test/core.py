@@ -131,4 +131,21 @@ def load_fixture(path):
         raise InputError("expected Type 2 result must contain 124 or 140 bits")
     if expected is not None and fixture["scope"] == "opaque":
         raise InputError("opaque inputs have no expected plaintext")
+    expected_sysinfo = fixture.get("expected_sysinfo")
+    if expected_sysinfo is not None:
+        if (
+            expected is not None
+            or fixture["format"] != "dl-continuous-type5"
+            or fixture["scope"] == "opaque"
+        ):
+            raise InputError(
+                "coordinate-aware SYSINFO expectations require a clear Type 5 fixture and replace expected_bits"
+            )
+        offsets = [item["burst_start_bit"] for item in expected_sysinfo]
+        if offsets != sorted(set(offsets)) or any(
+            offset + 510 > len(bits) for offset in offsets
+        ):
+            raise InputError(
+                "expected SYSINFO coordinates must be unique, ordered and within complete bursts"
+            )
     return fixture, sha256(raw)

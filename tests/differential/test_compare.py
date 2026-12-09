@@ -66,3 +66,16 @@ def test_review_evidence_is_required(vectors, tmp_path):
     )
     assert summary["verdict"] == "inconclusive"
     assert summary["comparisons"][-1] == review
+
+
+def test_equal_counts_with_different_offsets_do_not_pair():
+    from tetra_test.analysis import compare_payloads
+
+    left = obs(
+        upstream={"block_coordinate": {"burst_start_bit": 510, "block_ordinal": 2}}
+    )
+    right = obs(
+        upstream={"block_coordinate": {"burst_start_bit": 1020, "block_ordinal": 2}}
+    )
+    results = compare_payloads([left], [right])
+    assert [item["category"] for item in results] == ["incomplete_result"] * 2

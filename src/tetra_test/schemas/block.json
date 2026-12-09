@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "fixture_sha256",
+    "decoder",
+    "decoder_revision",
+    "burst_start_bit",
+    "block_ordinal",
+    "input_start_bit",
+    "input_bit_length",
+    "type1_bit_length",
+    "channel",
+    "crc_status",
+    "stdout_line",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "fixture_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "decoder": {
+      "enum": [
+        "osmo-tetra",
+        "tetra-kit"
+      ]
+    },
+    "decoder_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "burst_start_bit": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 262144
+    },
+    "block_ordinal": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "input_start_bit": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 262144
+    },
+    "input_bit_length": {
+      "enum": [
+        120,
+        216
+      ]
+    },
+    "type1_bit_length": {
+      "enum": [
+        60,
+        124
+      ]
+    },
+    "channel": {
+      "enum": [
+        "BSCH",
+        "SCH/HD"
+      ]
+    },
+    "crc_status": {
+      "enum": [
+        "pass",
+        "fail"
+      ]
+    },
+    "stdout_line": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "evidence": {
+      "const": "upstream-reported"
+    }
+  }
+}

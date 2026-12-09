@@ -11,6 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ..core import InputError, read_limited, sha256, strict_json
+from .block_trace import attach_coordinates, read_trace
 
 PINS = json.loads(files("tetra_test").joinpath("upstreams.json").read_text())
 MAX_LOG_BYTES = 4_194_304
@@ -32,10 +33,13 @@ class Execution:
     detail: str | None = None
     outputs: dict = field(default_factory=dict)
     observations: list = field(default_factory=list)
+    blocks: list = field(default_factory=list)
 
     def manifest(self):
         return {
-            key: value for key, value in vars(self).items() if key != "observations"
+            key: value
+            for key, value in vars(self).items()
+            if key not in {"observations", "blocks"}
         }
 
 
@@ -51,11 +55,9 @@ def find_executable(decoder, build_root):
         digest = sha256(read_limited(binary, MAX_BINARY_BYTES))
     except (OSError, InputError) as exc:
         return None, None, f"cannot verify executable: {exc}"
-    if metadata != {
-        "decoder": decoder,
-        "revision": pin["revision"],
-        "binary_sha256": digest,
-    }:
+    stock = {"decoder": decoder, "revision": pin["revision"], "binary_sha256": digest}
+    traced = {**stock, "trace_patch_sha256": pin["trace_patch_sha256"]}
+    if metadata != stock and metadata != traced:
         return (
             None,
             None,
@@ -181,7 +183,15 @@ def run_decoder(decoder, fixture, build_root, timeout):
             result.outputs[name] = sanitized(raw.decode("utf-8", errors="replace"))
         if result.status == "completed":
             parser = parse_osmo if osmo else parse_kit
-            result.observations = parser(result.outputs["stdout"])
+            stdout_text = result.outputs["stdout"]
+            try:
+                trace = read_trace(stdout_text, len(fixture["bits"]))
+            except InputError as exc:
+                result.status, result.detail = "error", str(exc)
+                return result
+            result.blocks = [event for event, end in trace]
+            result.observations = parser(stdout_text)
+            attach_coordinates(result.observations, trace)
             if not result.observations:
                 result.detail = "no CRC-accepted SYSINFO event found"
     return result

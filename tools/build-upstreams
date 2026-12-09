@@ -21,10 +21,14 @@ for name in osmo-tetra tetra-kit; do
         echo "Missing or wrong revision for $name. Use git submodule update --init." >&2
         exit 1
     fi
+    patch_file="$root/tools/decoder-patches/$name.patch"
+    patch_hash="$(read_pin "$name" trace_patch_sha256)"
+    printf '%s  %s\n' "$patch_hash" "$patch_file" | sha256sum --check --status
     target="$build/$component"
     mkdir -p -- "$target"
     rm -f -- "$target/build-attestation.json"
     git -C "$source" archive "$pin" | tar -x -C "$target"
+    patch --batch --forward --silent -p1 -d "$target" < "$patch_file"
     case "$name" in
         osmo-tetra)
             ldlibs="$(pkg-config --libs libosmocore talloc)"
@@ -37,15 +41,16 @@ for name in osmo-tetra tetra-kit; do
             make -C "$target/decoder" -j"$jobs"
             ;;
     esac
-    python3 - "$name" "$pin" "$build/$(read_pin "$name" executable)" "$target" <<'PY'
+    python3 - "$name" "$pin" "$build/$(read_pin "$name" executable)" "$target" "$patch_hash" <<'PY'
 import hashlib
 import json
 import sys
 from pathlib import Path
 
-decoder, revision, binary, directory = sys.argv[1:]
+decoder, revision, binary, directory, patch_hash = sys.argv[1:]
 digest = hashlib.sha256(Path(binary).read_bytes()).hexdigest()
-data = {"decoder": decoder, "revision": revision, "binary_sha256": digest}
+data = {"decoder": decoder, "revision": revision, "binary_sha256": digest,
+        "trace_patch_sha256": patch_hash}
 stamp = Path(directory) / "build-attestation.json"
 temp = stamp.with_suffix(".tmp")
 temp.write_text(json.dumps(data, sort_keys=True) + "\n", encoding="utf-8")

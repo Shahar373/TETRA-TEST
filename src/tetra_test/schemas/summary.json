@@ -232,6 +232,82 @@
         "fail",
         "inconclusive"
       ]
+    },
+    "block_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "sha256",
+        "comparisons"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "comparisons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "burst_start_bit",
+              "block_ordinal",
+              "category",
+              "crc"
+            ],
+            "properties": {
+              "burst_start_bit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 262144
+              },
+              "block_ordinal": {
+                "enum": [
+                  1,
+                  2
+                ]
+              },
+              "category": {
+                "enum": [
+                  "incomplete_result",
+                  "crc_disagreement",
+                  "exact_agreement"
+                ]
+              },
+              "crc": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "osmo-tetra",
+                  "tetra-kit"
+                ],
+                "properties": {
+                  "osmo-tetra": {
+                    "enum": [
+                      "pass",
+                      "fail",
+                      null
+                    ]
+                  },
+                  "tetra-kit": {
+                    "enum": [
+                      "pass",
+                      "fail",
+                      null
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "required": [

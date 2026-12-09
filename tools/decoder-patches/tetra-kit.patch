@@ -1,0 +1,57 @@
+--- a/decoder/decoder.h
++++ b/decoder/decoder.h
+@@ -101,6 +101,7 @@
+         WireMsg * m_wireMsg;                                                    ///< Wireshark output
+ 
+         bool m_bIsSynchronized;                                                 ///< True is program is synchronized with burst
++        uint64_t m_receivedBitCount = 0;
+         uint64_t m_syncBitCounter;                                              ///< Synchronization bits counter
+ 
+         // burst data
+--- a/decoder/decoder.cc
++++ b/decoder/decoder.cc
+@@ -88,6 +88,7 @@
+ 
+ bool TetraDecoder::rxSymbol(uint8_t sym)
+ {
++    ++m_receivedBitCount;
+     m_frame.push_back(sym);                                                     // insert symbol at buffer end
+ 
+     if (m_frame.size() < FRAME_LEN)                                             // not enough data to process
+@@ -187,7 +188,12 @@
+     if (scoreMin <= 5)
+     {
+         // valid burst found, send it to MAC
++        if (burstType == SB)
++            printf("TETRA_TEST_SYNC %llu\n",
++                   static_cast<unsigned long long>(m_receivedBitCount - FRAME_LEN));
+         m_mac->serviceLowerMac(m_frame, burstType);
++        if (burstType == SB)
++            puts("TETRA_TEST_SYNC_END");
+     }
+ }
+ 
+--- a/decoder/mac/mac.cc
++++ b/decoder/mac/mac.cc
+@@ -211,7 +211,9 @@
+         bkn1 = deinterleave(bkn1, 120, 11);                                     // deinterleave 120, 11
+         bkn1 = depuncture23(bkn1, 120);                                         // depuncture with 2/3 rate 120 bits -> 4 * 80 bits before Viterbi decoding
+         bkn1 = viterbiDecode1614(bkn1);                                         // Viterbi decode - see 8.3.1.2  (K1 + 16, K1) block code with K1 = 60
+-        if (checkCrc16Ccitt(bkn1, 76))                                          // BSCH found process immediately to calculate scrambling code
++        const bool syncCrc = checkCrc16Ccitt(bkn1, 76);
++        printf("TETRA_TEST_CRC 1 60 %s\n", syncCrc ? "pass" : "fail");
++        if (syncCrc)                                          // BSCH found process immediately to calculate scrambling code
+         {
+             serviceUpperMac(bkn1, BSCH);                                        // only 60 bits are meaningful
+         }
+@@ -228,7 +230,9 @@
+         bkn2 = deinterleave(bkn2, 216, 101);                                    // deinterleave
+         bkn2 = depuncture23(bkn2, 216);                                         // depuncture with 2/3 rate 144 bits -> 4 * 144 bits before Viterbi decoding
+         bkn2 = viterbiDecode1614(bkn2);                                         // Viterbi decode
+-        if (checkCrc16Ccitt(bkn2, 140))                                         // check CRC
++        const bool sb2Crc = checkCrc16Ccitt(bkn2, 140);
++        printf("TETRA_TEST_CRC 2 124 %s\n", sb2Crc ? "pass" : "fail");
++        if (sb2Crc)
+         {
+             bkn2 = vectorExtract(bkn2, 0, 124);
+             serviceUpperMac(bkn2, SCH_HD);

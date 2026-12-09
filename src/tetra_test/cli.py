@@ -7,6 +7,7 @@ from pathlib import Path
 
 from . import __version__
 from .adapters.offline import PINS, find_executable
+from .block_evidence import verify_evidence
 from .core import InputError, load_fixture, read_limited, sha256, strict_json, validate
 from .inspector import inspect
 from .protocol import parse_mac
@@ -28,6 +29,7 @@ def report(path, as_json):
             log = root / f"{execution['decoder']}.{name}.txt"
             if not digest or sha256(read_limited(log, 12_582_912)) != digest:
                 raise InputError(f"decoder log hash mismatch: {log.name}")
+    evidence = verify_evidence(root, summary)
     if as_json:
         emit(summary)
         return
@@ -43,6 +45,18 @@ def report(path, as_json):
         )
     for item in summary["comparisons"]:
         print(f"{item['category']}  {item['detail']}")
+    if evidence:
+        outcomes = evidence["comparisons"]
+
+        def count(category):
+            return sum(item["category"] == category for item in outcomes)
+
+        print(
+            f"SYNC block observations {evidence['count']}  |  "
+            f"CRC agreements {count('exact_agreement')}  |  "
+            f"CRC disagreements {count('crc_disagreement')}  |  "
+            f"Unpaired {count('incomplete_result')}"
+        )
     print(f"Run {summary['run_id']}")
 
 

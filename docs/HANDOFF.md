@@ -1,5 +1,9 @@
 # Phase 0 and Phase 1 handoff
 
+Phase 2 block-coordinate evidence, CRC observations and multi-SYSINFO
+replay are documented in [BLOCK_EVIDENCE.md](BLOCK_EVIDENCE.md). The
+test counts below refer to Phase 1.
+
 ## Current state
 
 Both upstream programs were built from the exact pinned submodule

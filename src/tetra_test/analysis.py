@@ -1,5 +1,7 @@
 """Compare like-for-like MAC observations without an upstream oracle."""
 
+from .block_evidence import coordinate
+
 DIFFERENTIAL_FIELDS = ("bits", "bit_length", "layer", "message_type", "parser_status")
 
 
@@ -92,4 +94,48 @@ def compare(left, right):
                     "exact_agreement", index, (), "Canonical Type 1 observations agree"
                 )
         results.append(item)
+    return results
+
+
+def payload_coordinate(row):
+    return (row.get("upstream") or {}).get("block_coordinate")
+
+
+def compare_payloads(left, right):
+    """Use Type 5 coordinates when available and retain the Phase 1 stock path."""
+    if not any(payload_coordinate(row) for row in (*left, *right)):
+        return compare(left, right)
+    sides = []
+    unmatched = 0
+    for rows in (left, right):
+        indexed = {}
+        for row in rows:
+            anchor = payload_coordinate(row)
+            if anchor is None:
+                unmatched += row["bits"] is not None
+                continue
+            indexed.setdefault(coordinate(anchor), []).append(row)
+        sides.append(indexed)
+    results = []
+    first, second = sides
+    for index, key in enumerate(sorted(first.keys() | second.keys())):
+        a, b = first.get(key, []), second.get(key, [])
+        if len(a) == len(b) == 1:
+            (item,) = compare(a, b)
+        else:
+            item = finding(
+                "incomplete_result", None, (), f"SYSINFO counts {len(a)} and {len(b)}"
+            )
+        item["sequence"] = index
+        item["detail"] = f"SYNC offset {key[0]}, block {key[1]}. {item['detail']}"
+        results.append(item)
+    if unmatched:
+        results.append(
+            finding(
+                "incomplete_result",
+                None,
+                (),
+                f"{unmatched} SYSINFO observations lack a common coordinate",
+            )
+        )
     return results
