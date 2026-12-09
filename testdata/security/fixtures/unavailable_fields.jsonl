@@ -1,0 +1,5 @@
+# Synthetic fixture: encrypted/undeterminable fields marked 'unavailable'.
+# The engine must report them as unavailable and NOT infer concrete values.
+{"schema_version":"1.0.0","event_id":"u1","security_event_type":"traffic","security_class":"unavailable","algorithm_id":"unavailable","encryption_state":"encrypted","key_type":"unavailable","authentication_state":"unavailable","security_context":{"mni":"LAB-004","la":"3","cell":"D"},"validation_status":"observed","confidence":"low","fields_unavailable":["security_class","algorithm_id","key_type","authentication_state","plaintext_content"]}
+{"schema_version":"1.0.0","event_id":"u2","security_event_type":"traffic","security_class":"unknown","algorithm_id":"unknown","encryption_state":"unavailable","validation_status":"unavailable","confidence":"unavailable","security_context":{"mni":"LAB-004","la":"3","cell":"D"}}
+{"schema_version":"1.0.0","event_id":"u3","security_event_type":"anomaly","encryption_state":"unavailable","validation_status":"inferred","confidence":"low","security_context":{"mni":"LAB-004","la":"3","cell":"D"},"notes":"inferred record: must stay HYPOTHETICAL if used in a finding"}
