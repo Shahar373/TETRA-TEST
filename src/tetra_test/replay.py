@@ -9,7 +9,8 @@ from pathlib import Path
 
 from . import __version__
 from .adapters.offline import PINS, Execution, find_executable, run_decoder
-from .analysis import compare, finding
+from .analysis import compare_payloads, finding, payload_coordinate
+from .block_evidence import prepare_evidence
 from .core import (
     InputError,
     canonical,
@@ -190,6 +191,33 @@ def golden_check(decoder, rows, fixture):
         for row in rows
     ):
         verdict, detail = "fail", "CRC, parser, or process failure"
+    elif fixture.get("expected_sysinfo") is not None:
+        payloads = [row for row in rows if row["parser_status"] == "parsed"]
+        if not payloads or any(payload_coordinate(row) is None for row in payloads):
+            verdict, detail = (
+                "inconclusive",
+                "Missing coordinate-bearing SYSINFO observations",
+            )
+        else:
+            actual = [
+                {
+                    "burst_start_bit": payload_coordinate(row)["burst_start_bit"],
+                    "bits": row["bits"],
+                }
+                for row in payloads
+            ]
+            if actual == fixture["expected_sysinfo"] and all(
+                not row["warnings"] for row in payloads
+            ):
+                verdict, detail = (
+                    "pass",
+                    "All SYSINFO coordinates and Type 1 bits match the fixture",
+                )
+            else:
+                verdict, detail = (
+                    "fail",
+                    "SYSINFO coordinates, Type 1 bits or warnings differ",
+                )
     elif len(rows) != 1 or rows[0]["parser_status"] != "parsed" or expected is None:
         verdict, detail = (
             "inconclusive",
@@ -241,8 +269,11 @@ def replay(path, output, mode, build_root, config, *, review=()):
         )
         groups.append(rows)
         checks.append(golden_check(decoder, rows, fixture))
-        executions.append(execution.manifest())
-    comparisons = compare(*groups) + review if mode == "differential" else []
+        executions.append(execution)
+    block_data, block_evidence = prepare_evidence(
+        executions, {"run_id": run_id, "fixture_sha256": digest}
+    )
+    comparisons = compare_payloads(*groups) + review if mode == "differential" else []
     if mode == "differential":
         for check in checks:
             if check["verdict"] == "fail" and any(
@@ -264,8 +295,13 @@ def replay(path, output, mode, build_root, config, *, review=()):
         "potential_implementation_defect",
     }
     verdict = "inconclusive"
-    if any(check["verdict"] == "fail" for check in checks) or any(
-        item["category"] in bad_comparisons for item in comparisons
+    crc_disagreement = block_evidence is not None and any(
+        item["category"] == "crc_disagreement" for item in block_evidence["comparisons"]
+    )
+    if (
+        crc_disagreement
+        or any(check["verdict"] == "fail" for check in checks)
+        or any(item["category"] in bad_comparisons for item in comparisons)
     ):
         verdict = "fail"
     elif all(check["verdict"] == "pass" for check in checks) and all(
@@ -281,16 +317,18 @@ def replay(path, output, mode, build_root, config, *, review=()):
         **identity,
         "bits_sha256": fixture["bits_sha256"],
         "record_count": len(rows),
-        "executions": executions,
+        "executions": [item.manifest() for item in executions],
         "comparisons": comparisons,
         "golden_checks": checks,
         "verdict": verdict,
     }
-    save_run(Path(output), summary, rows)
+    if block_evidence is not None:
+        summary["block_evidence"] = block_evidence
+    save_run(Path(output), summary, rows, block_data)
     return summary
 
 
-def save_run(output, summary, rows):
+def save_run(output, summary, rows, block_data=None):
     logs = {}
     for execution in summary["executions"]:
         for stream, text in execution["outputs"].items():
@@ -308,6 +346,8 @@ def save_run(output, summary, rows):
         with (output / "records.jsonl").open("wb") as out:
             for row in rows:
                 out.write(canonical(row))
+        if block_data is not None:
+            (output / "blocks.jsonl").write_bytes(block_data)
         (output / ".summary.tmp").write_bytes(canonical(verify_summary))
         os.replace(output / ".summary.tmp", output / "summary.json")
     except BaseException:

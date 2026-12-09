@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Added absolute Type 5 coordinates and per-block CRC evidence for continuous
+  downlink SYNC bursts.
+- Added coordinate-based differential pairing and multi-SYSINFO fixtures
+  with acquisition gaps, CRC failures and a trailing partial burst.
+
 ## 0.1.0
 
 - Audited and pinned osmo-tetra and tetra-kit.

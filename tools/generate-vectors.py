@@ -101,10 +101,14 @@ def save(name, fmt, bits, expected, description):
         "bits_sha256": hashlib.sha256(bits.encode()).hexdigest(),
         "expected_bits": expected,
     }
+    if isinstance(expected, list):
+        del payload["expected_bits"]
+        payload["expected_sysinfo"] = expected
     (VECTORS / f"{name}.json").write_text(json.dumps(payload, indent=2) + "\n")
 
 
 def main():
+    pdus = {}
     for name, carrier, offset, area in (
         ("baseline", 400, 0, 0),
         ("offset", 801, 2, 12),
@@ -130,6 +134,7 @@ def main():
             (0xFFFF, 16),
             (0, 12),
         )
+        pdus[name] = sysinfo
         save(
             f"sysinfo-{name}",
             "mac-type2-crc",
@@ -150,6 +155,27 @@ def main():
             sysinfo,
             "Two SYNC acquisition bursts with bad SYSINFO CRC, then one clean SYSINFO and drain bits",
         )
+
+    baseline, alternate = pdus["baseline"], pdus["offset"]
+    prefix = "0" * 23
+    stream = (
+        prefix
+        + burst(baseline, True) * 2
+        + burst(baseline, False)
+        + burst(alternate, True)
+        + burst(alternate, False)
+        + burst(baseline, False)[:211]
+    )
+    save(
+        "downlink-multi-sysinfo",
+        "dl-continuous-type5",
+        stream,
+        [
+            {"burst_start_bit": 1043, "bits": baseline},
+            {"burst_start_bit": 2063, "bits": alternate},
+        ],
+        "Two distinct clean SYSINFO PDUs with shifted coordinates, three damaged CRC blocks and a partial final burst",
+    )
 
 
 if __name__ == "__main__":

@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: sudo apt-get update
-      - run: sudo apt-get install -y libosmocore-dev libtalloc-dev rapidjson-dev zlib1g-dev util-linux
+      - run: sudo apt-get install -y libosmocore-dev libtalloc-dev rapidjson-dev zlib1g-dev util-linux patch
       - run: python -m pip install '.[dev]'
       - run: ruff check src tests tools
       - run: python tools/generate-vectors.py && git diff --exit-code -- tests/vectors
