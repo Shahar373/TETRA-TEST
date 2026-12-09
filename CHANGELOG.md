@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Added synthetic π/4-DQPSK IQ generation, matched-filter reception and
+  coarse symbol timing and constant-frequency-offset recovery.
+- Added an end-to-end IQ comparison against Type 5 golden bits and the
+  downstream BSCH, CRC and SYSINFO evidence.
+
 ## 0.3.0
 
 - Compared a Track B BSCH reference and parsed accepted SYNC and D-MLE-SYNC.

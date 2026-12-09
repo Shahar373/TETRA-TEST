@@ -12,7 +12,7 @@ Ubuntu x86-64 and ARM64 replay are covered by the CI matrix. WSL2 and
 Raspberry Pi 5 device execution are pending.
 
 ```sh
-git clone --branch phase-3-bsch-reference --recurse-submodules https://github.com/Shahar373/TETRA-TEST.git
+git clone --branch phase-4-synthetic-iq --recurse-submodules https://github.com/Shahar373/TETRA-TEST.git
 cd TETRA-TEST
 
 sudo apt-get update
@@ -21,7 +21,7 @@ sudo apt-get install build-essential cmake pkg-config python3-venv \
 
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install -e '.[dev]'
+python -m pip install -e '.[dev,iq]'
 
 cmake -S . -B build -DTETRA_SANITIZE=ON -DTETRA_GCC_ANALYZER=ON
 cmake --build build --parallel
@@ -78,6 +78,19 @@ bit string. Type 1 and CRC-bearing Type 2 fixtures can use the reference
 interpreter. Encrypted payloads are marked opaque. Run the native tools
 inside an isolated Linux user/network namespace or the lab's isolated runner.
 The upstream executables initialize localhost sockets during offline replay.
+
+## Synthetic IQ conformance
+
+The optional `iq` extra supports offline generation and comparison of
+a bounded synthetic π/4-DQPSK capture. The decoder pipeline receives the
+recovered Type 5 bits and exports separate IQ and protocol evidence.
+
+```sh
+tetra-test iq synthesize tests/vectors/downlink-multi-sysinfo.json --out runs/iq
+tetra-test iq compare runs/iq --fixture tests/vectors/downlink-multi-sysinfo.json --out runs/iq-check
+```
+
+[IQ format, measured results and limits](docs/SYNTHETIC_IQ.md)
 
 ## Repository map
 

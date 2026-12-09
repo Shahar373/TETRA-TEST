@@ -379,6 +379,122 @@
           }
         }
       }
+    },
+    "iq_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "samples_sha256",
+        "manifest_sha256",
+        "reference_bits_sha256",
+        "sample_count",
+        "sample_rate_hz",
+        "reference_sample",
+        "estimated_frequency_hz",
+        "coherence",
+        "bit_count",
+        "mismatched_bits",
+        "first_mismatch"
+      ],
+      "properties": {
+        "profile": {
+          "const": "tetra-pi4-dqpsk-rrc/v1"
+        },
+        "samples_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reference_bits_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sample_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2097424
+        },
+        "sample_rate_hz": {
+          "enum": [
+            72000,
+            144000,
+            288000
+          ]
+        },
+        "reference_sample": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2097424
+        },
+        "estimated_frequency_hz": {
+          "type": "number",
+          "minimum": -4500,
+          "maximum": 4500
+        },
+        "coherence": {
+          "type": "number",
+          "minimum": 0.45,
+          "maximum": 1
+        },
+        "bit_count": {
+          "type": "integer",
+          "minimum": 510,
+          "maximum": 262144,
+          "multipleOf": 2
+        },
+        "mismatched_bits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 262144
+        },
+        "first_mismatch": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 262143
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mismatched_bits": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "first_mismatch": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "first_mismatch": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "required": [
