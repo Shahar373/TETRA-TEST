@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://tetra-test/track-c/security_event.schema.json",
+  "title": "TETRA Track C Security Event",
+  "description": "Versioned, offline security-event record. Produced from synthetic fixtures or authorized laboratory recordings and consumed by the passive security analysis engine. NEVER contains secret keys. Fields that are encrypted/unavailable MUST be set to the string 'unavailable' or omitted, never guessed.",
+  "type": "object",
+  "required": ["schema_version", "event_id", "security_event_type", "validation_status"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Semantic version of this schema."
+    },
+    "event_id": {"type": "string", "description": "Unique id within a fixture/recording."},
+    "timestamp": {
+      "type": ["string", "null"],
+      "description": "ISO-8601 or relative lab time. 'unavailable' permitted as a string via null/omission."
+    },
+    "source": {
+      "type": "string",
+      "enum": ["synthetic_fixture", "lab_recording", "track_a", "track_b", "unavailable"],
+      "description": "Provenance of the record. Default/engine assumption: synthetic_fixture."
+    },
+    "laboratory_fixture_id": {"type": ["string", "null"]},
+    "security_class": {
+      "type": "string",
+      "enum": ["1", "2", "3", "unknown", "unavailable"],
+      "description": "Air-interface posture (TS 100 392-7 cl.4.0). Independent of algorithm_id."
+    },
+    "security_event_type": {
+      "type": "string",
+      "enum": [
+        "registration", "authentication", "otar", "key_change", "class_change",
+        "encryption_state_change", "traffic", "sds", "enable_disable",
+        "cell_sysinfo", "anomaly", "unavailable"
+      ]
+    },
+    "encryption_state": {
+      "type": "string",
+      "enum": ["cleartext", "encrypted", "sealed", "e2ee", "unavailable"],
+      "description": "cleartext=OPEN; encrypted=AIE content (opaque); sealed=OTAR key material (bytes elided); e2ee=end-to-end payload; unavailable=not determinable."
+    },
+    "algorithm_id": {
+      "type": "string",
+      "enum": [
+        "AIE_NONE", "TEA1", "TEA2", "TEA3", "TEA4", "TEA5", "TEA6", "TEA7",
+        "E2EE_AES128", "E2EE_ID135_WEAK", "E2EE_OTHER", "unknown", "unavailable"
+      ],
+      "description": "Cipher/KSG in use. For AIE, the TEA algorithm; for E2EE, the (vendor) algorithm identity if signalled."
+    },
+    "key_type": {
+      "type": "string",
+      "enum": [
+        "K", "SCK", "SCKX", "DCK", "DCKX", "CCK", "CCKX", "GCK", "GCKX",
+        "MGCK", "MGCKX", "GSKO", "GSKOX", "KSO", "KSOX", "ECK", "ESI",
+        "E2EE_TEK", "none", "unavailable"
+      ]
+    },
+    "key_version_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Observable key identifiers/versions ONLY. No key bytes.",
+      "properties": {
+        "sckn": {"type": ["integer", "null"], "minimum": 0, "maximum": 32},
+        "sck_vn": {"type": ["integer", "null"], "minimum": 0},
+        "gckn": {"type": ["integer", "null"]},
+        "gck_vn": {"type": ["integer", "null"]},
+        "cck_id": {"type": ["integer", "string", "null"]},
+        "gsko_vn": {"type": ["integer", "null"]}
+      }
+    },
+    "authentication_state": {
+      "type": "string",
+      "enum": ["none", "in_progress", "success", "failure", "skipped", "unknown", "unavailable"]
+    },
+    "security_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where this event sits in the network context.",
+      "properties": {
+        "mni": {"type": ["string", "null"], "description": "Mobile Network Identity (synthetic)."},
+        "la": {"type": ["string", "integer", "null"], "description": "Location Area."},
+        "cell": {"type": ["string", "integer", "null"]},
+        "obfuscated_identity": {"type": ["string", "null"], "description": "ESI/SSI as seen on air (obfuscated). NEVER a resolved real identity unless lab_key_available."},
+        "lab_key_available": {"type": "boolean", "default": false},
+        "e2ee_present": {"type": ["boolean", "null"]}
+      }
+    },
+    "supported_aie_algorithms": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Algorithms a cell advertises (for multi-cipher checks). Observed only."
+    },
+    "evidence_reference": {
+      "type": "string",
+      "description": "Clause/source anchor, e.g. 'TS 100 392-7 cl.4.5.2' or '[MB-2T2B]'."
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["high", "medium", "low", "unavailable"],
+      "description": "Confidence in the OBSERVATION carried by this event."
+    },
+    "validation_status": {
+      "type": "string",
+      "enum": ["observed", "inferred", "unavailable"],
+      "description": "observed=directly seen on air/fixture; inferred=derived by reasoning (must stay HYPOTHETICAL); unavailable=not determinable."
+    },
+    "fields_unavailable": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Explicit list of fields the producer could not populate (encrypted/not observed)."
+    },
+    "notes": {"type": "string"}
+  },
+  "allOf": [
+    {
+      "$comment": "Anti-fabrication: a record MUST NOT carry any property named like a key value.",
+      "not": {
+        "anyOf": [
+          {"required": ["key_value"]},
+          {"required": ["key_bytes"]},
+          {"required": ["secret"]},
+          {"required": ["plaintext_key"]}
+        ]
+      }
+    }
+  ]
+}

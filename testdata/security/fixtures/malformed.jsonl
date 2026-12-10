@@ -1,0 +1,10 @@
+# Synthetic fixture to exercise FAIL-CLOSED handling. Mix of good + bad records.
+# The engine must reject bad records (not crash) and report them.
+{"schema_version":"1.0.0","event_id":"m1","security_event_type":"cell_sysinfo","security_class":"3","validation_status":"observed"}
+this line is not valid json at all
+{"schema_version":"1.0.0","event_id":"m2","security_event_type":"traffic","security_class":"9","validation_status":"observed"}
+{"schema_version":"0.9.0","event_id":"m3","security_event_type":"traffic","validation_status":"observed"}
+{"event_id":"m4","security_event_type":"traffic","validation_status":"observed"}
+{"schema_version":"1.0.0","event_id":"m5","security_event_type":"otar","validation_status":"observed","key_value":"DEADBEEF"}
+{"schema_version":"1.0.0","event_id":"m6","security_event_type":"traffic","encryption_state":"maybe","validation_status":"observed"}
+{"schema_version":"1.0.0","event_id":"m7","security_event_type":"authentication","authentication_state":"success","validation_status":"observed","security_class":"3"}
